@@ -154,7 +154,7 @@ function infoFor(a,wrap){
   var rep=cont.querySelectorAll('a[href*="/report"]');
   for(var i=0;i<ls.length;i++){var t=ls[i].t,skip=false;
     for(var k=0;k<rep.length;k++){if(rep[k].contains(ls[i].el))skip=true;}
-    if(skip||/^広告\s*\/\s*PR$/.test(t)||/外部サイトへ移動します/.test(t))continue;
+    if(skip||/^広告/.test(t)||/外部サイトへ移動します/.test(t))continue;
     ls[i].inA=a.contains(ls[i].el);rest.push(ls[i]);}
   for(var m=0;m<rest.length;m++){if(rest[m].inA)inA.push(rest[m]);}
   var cta=null;
@@ -169,11 +169,12 @@ function process(a){
   var P=parse(a);if(!P)return;
   if(a.closest('#'+BAR_ID))return;
   var guide=!!a.closest('[data-qf-offer]');
+  var plain=!!a.closest('details'); /* collapsed <details> course cards (cv20261015*ui pilots): leave text/format untouched, measure only */
   var wrap=a.closest('[data-affiliate-layout]')||a.parentElement;
   var info=a.__qfInfo;
   if(!info){
     info=infoFor(a,wrap);a.__qfInfo=info;
-    if(ab.copy==='B'&&info.titleEl){
+    if(ab.copy==='B'&&info.titleEl&&!plain){
       var nb=copyB(P.offer,P.slot,{title:info.title,desc:info.desc},score());
       if(nb.title&&nb.title!==info.title)setText(info.titleEl,nb.title);
       if(nb.cta&&info.ctaEl){var ct=nb.cta+(/（外部）/.test(info.cta)?'（外部）':'')+(info.arrow?' →':'');setText(info.ctaEl,ct);nb.cta=ct.replace(/\s*→\s*$/,'');}
@@ -182,11 +183,11 @@ function process(a){
     a.setAttribute('data-qf-ab',ab.copy+ab.fmt);
   }
   /* the card's own impression (fmt A, or guide) */
-  if(guide||ab.fmt==='A'||closed()){
+  if(guide||plain||ab.fmt==='A'||closed()){
     var layout=(wrap&&wrap.getAttribute('data-affiliate-layout'))||'';
     observeView(a.closest('section')||a,'card|'+P.offer+'|'+P.slot+'|'+(guide?'g':'i'),function(){return{offer_id:P.offer,slot:guide?'guide_inline':P.slot,variant:baseV(P.v)+suffix(),layout:layout,link_domain:EP};});
   }
-  if(!guide&&ab.fmt==='B'&&!closed()){
+  if(!guide&&!plain&&ab.fmt==='B'&&!closed()){
     if(active(a)){collapse(wrap);showBar(a,{title:info.nTitle,cta:info.nCta+' →'},wrap);}
   }
 }
