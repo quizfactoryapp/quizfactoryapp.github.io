@@ -70,20 +70,87 @@ body{overflow-y:auto}
 #qf-seo .qf-note{font-size:13px;color:#6b7280}
 #qf-seo .qf-affiliate{margin-top:32px;padding-top:16px;border-top:1px solid #e5e7eb;font-size:12px;color:#6b7280}
 </style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "QuizFactory", "item": "https://quizfactoryapp.github.io/"}, {"@type": "ListItem", "position": 2, "name": "高圧ガス製造保安責任者試験", "item": "https://quizfactoryapp.github.io/ex7c941e56/"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "高圧ガス製造保安責任者試験の問題は無料で解けますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。このページのWeb版では20問を会員登録なしで無料で解けます。スマホアプリ版では全157問を収録しています。"}}, {"@type": "Question", "name": "収録されているのは本試験の過去問ですか？", "acceptedAnswer": {"@type": "Answer", "text": "実際の試験問題ではなく、高圧ガス製造保安責任者試験の出題分野をもとに作成したオリジナルの予想問題です。"}}, {"@type": "Question", "name": "スマホアプリはありますか？", "acceptedAnswer": {"@type": "Answer", "text": "iPhone・Android 向けのアプリがあります。オフラインでも学習できます。"}}]}</script><script id="qf-ga-events">(function(){
+try{
 var W="openclaw-affiliate.twoapplesaas.workers.dev/r/",slug=(location.pathname.split("/")[1]||"");
 function ev(n,p){try{if(typeof gtag==="function"){p=p||{};p.exam_slug=slug;gtag("event",n,p);}}catch(e){}}
+
+/* ---- affiliate click ---- */
 document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;if(!a)return;var h=a.href||"";
 if(h.indexOf(W)<0&&h.indexOf("px.a8.net/")<0&&h.indexOf("afi-b.com/")<0&&h.indexOf("af.moshimo.com/")<0)return;var o="",sl="",v="";
 try{var u=new URL(h);if(h.indexOf(W)>=0){o=decodeURIComponent(u.pathname.split("/r/")[1]||"");sl=u.searchParams.get("slot")||"";v=u.searchParams.get("v")||"";}else if(h.indexOf("af.moshimo.com/")>=0){o="moshimo."+(u.searchParams.get("p_id")||"");sl=u.searchParams.get("a_id")||"";}}catch(x){}
 var ly=a.closest("[data-affiliate-layout]");ev("affiliate_click",{offer_id:o,slot:sl,variant:v,layout:ly?ly.getAttribute("data-affiliate-layout"):"",link_domain:(a.hostname||""),transport_type:"beacon"});},true);
-var shown=false;function chk(){var r=document.getElementById("root");if(!r)return;var t=r.innerText||"";
-var on=t.indexOf("問正解")>=0&&t.indexOf("正答率")>=0&&t.indexOf("メニューへ")>=0;
-if(on&&!shown){shown=true;var m=t.match(/(\d+)\s*\/\s*(\d+)\s*問正解/),c=m?+m[1]:null,n=m?+m[2]:null;
-var p={correct:c,total:n,score_pct:(c!==null&&n)?Math.round(c*100/n):null};ev("quiz_complete",p);ev("result_view",p);}
-else if(!on&&shown){shown=false;}}
-var tm=null;function sch(){if(tm)return;tm=setTimeout(function(){tm=null;chk();},400);}
-function start(){var r=document.getElementById("root");if(!r||!window.MutationObserver)return;new MutationObserver(sch).observe(r,{childList:true,subtree:true,characterData:true});}
+
+/* ---- quiz_start / quiz_progress / result_view / quiz_complete ---- */
+var quizStarted=false;
+var answerCount=0;
+var progressFired={};  // milestones already fired this session
+var MILESTONES=[5,10,20,50];
+var resultShown=false;
+
+function getMode(){
+  var h=location.hash||"";
+  if(h.indexOf("/practice")>=0)return"practice";
+  if(h.indexOf("/exam")>=0)return"exam";
+  if(h.indexOf("/review")>=0)return"review";
+  return"practice";
+}
+
+/* Answer detection: watch for "次の問題" button (testID=quiz-next) appearing */
+var lastNextBtnPresent=false;
+function checkAnswered(){
+  var r=document.getElementById("root");
+  if(!r)return;
+  /* Primary: data-testid=quiz-next button */
+  var nextBtn=r.querySelector("[data-testid='quiz-next']");
+  var nextBtnPresent=!!nextBtn;
+  if(nextBtnPresent&&!lastNextBtnPresent){
+    /* A new answer was given */
+    answerCount++;
+    if(!quizStarted){
+      quizStarted=true;
+      ev("quiz_start",{mode:getMode()});
+    }
+    MILESTONES.forEach(function(m){
+      if(answerCount>=m&&!progressFired[m]){
+        progressFired[m]=true;
+        ev("quiz_progress",{answers:m,mode:getMode()});
+      }
+    });
+  }
+  lastNextBtnPresent=nextBtnPresent;
+}
+
+/* Result screen detection */
+function checkResult(){
+  var r=document.getElementById("root");
+  if(!r)return;
+  var t=r.innerText||"";
+  var on=t.indexOf("問正解")>=0&&t.indexOf("正答率")>=0&&t.indexOf("メニューへ")>=0;
+  if(on&&!resultShown){
+    resultShown=true;
+    var m=t.match(/(\d+)\s*\/\s*(\d+)\s*問正解/),c=m?+m[1]:null,n=m?+m[2]:null;
+    var p={correct:c,total:n,score_pct:(c!==null&&n)?Math.round(c*100/n):null,transport_type:"beacon"};
+    ev("quiz_complete",p);
+    ev("result_view",p);
+  }else if(!on&&resultShown){
+    resultShown=false;
+    /* Reset quiz tracking for next round */
+    quizStarted=false;
+    answerCount=0;
+    progressFired={};
+    lastNextBtnPresent=false;
+  }
+}
+
+var tm=null;
+function sch(){if(tm)return;tm=setTimeout(function(){tm=null;checkAnswered();checkResult();},250);}
+function start(){
+  var r=document.getElementById("root");
+  if(!r||!window.MutationObserver)return;
+  new MutationObserver(sch).observe(r,{childList:true,subtree:true,characterData:true});
+}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
+}catch(e){}
 })();</script><!--qf-seo-head-end-->
 </head>
 
