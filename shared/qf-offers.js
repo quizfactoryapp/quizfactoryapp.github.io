@@ -276,6 +276,8 @@ function process(a){
 }
 function homeActive(){var h=document.querySelector('[data-testid="home-practice"]');return !!(h&&h.getClientRects().length>0&&!h.closest('[aria-hidden="true"]'));}
 function inject(){
+  /* Sonpo FP is an optional result-page offer; never inject it on home. */
+  if(SLUG==='ex112cd111')return;
   var cfg=INJ[SLUG];if(!cfg||IS_GUIDE)return;
   var bar=document.getElementById(BAR_ID);
   var slotActive=false,as=document.querySelectorAll('a[href*="'+RURL+'"]');
