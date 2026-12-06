@@ -1,4 +1,4 @@
-/*! qf-offers.js 20261205b — affiliate A/B tests (copy x format x creative) + affiliate_impression for quizfactoryapp.github.io
+/*! qf-offers.js 20261207a — affiliate A/B tests (copy x format x creative) + affiliate_impression for quizfactoryapp.github.io
  *  Standalone on purpose: survives Expo re-exports as long as index.html keeps the <script src="/shared/qf-offers.js"> tag.
  *  - Sticky assignment (localStorage "qf_ab2"): copy A/B (A = existing text, B = benefit/score text),
  *    fmt A/B (A = existing in-flow card, B = compact bar pinned above the tab bar; on /guide/ pages: A = bottom, B = top),
@@ -21,8 +21,9 @@ function rnd(a,b){return Math.random()<.5?a:b}
 var ab=null,forced=false;
 if(q&&/^[AB]{2}[BT]?$/i.test(q)){q=q.toUpperCase();ab={copy:q[0],fmt:q[1],cr:q[2]||'T'};forced=true;}
 else{ab=load();
-  if(!ab||ab.ver!==VER||(ab.copy!=='A'&&ab.copy!=='B')||(ab.fmt!=='A'&&ab.fmt!=='B')){ab={ver:VER,copy:rnd('A','B'),fmt:rnd('A','B'),cr:rnd('B','T'),ts:Date.now()};save(ab);}
-  else if(ab.cr!=='B'&&ab.cr!=='T'){ab.cr=rnd('B','T');save(ab);}}
+  if(!ab||ab.ver!==VER||(ab.copy!=='A'&&ab.copy!=='B')||(ab.fmt!=='A'&&ab.fmt!=='B')){ab={ver:VER,copy:rnd('A','B'),fmt:rnd('A','B'),cr:rnd('B','T'),of:rnd('A','B'),ts:Date.now()};save(ab);}
+  else if(ab.cr!=='B'&&ab.cr!=='T'){ab.cr=rnd('B','T');save(ab);}
+  if(ab.of!=='A'&&ab.of!=='B'){ab.of=rnd('A','B');save(ab);}}
 var SLUG=location.pathname.split('/')[1]||'';
 var IS_GUIDE=SLUG==='guide';
 var EXAM=IS_GUIDE?('guide:'+(location.pathname.split('/')[2]||'index')):SLUG;
@@ -49,7 +50,38 @@ var CR={
 'afb.11647':{
   b300:{h:'https://t.afi-b.com/visit.php?a=u11647p-I392648l&p=l983656w',i:'https://www.afi-b.com/upload_image/11647-1589091226-3.jpg',p:'https://t.afi-b.com/lead/u11647p/l983656w/I392648l',w:300,ht:250,alt:'クレアール'},
   b320:{h:'https://t.afi-b.com/visit.php?a=u11647p-a392649J&p=l983656w',i:'https://www.afi-b.com/upload_image/11647-1589463626-3.jpg',p:'https://t.afi-b.com/lead/u11647p/l983656w/a392649J',w:320,ht:50,alt:'クレアール'},
-  t:{h:'https://t.afi-b.com/visit.php?a=u11647p-g475705n&p=l983656w',p:'https://t.afi-b.com/lead/u11647p/l983656w/g475705n'}}
+  t:{h:'https://t.afi-b.com/visit.php?a=u11647p-g475705n&p=l983656w',p:'https://t.afi-b.com/lead/u11647p/l983656w/g475705n'}},
+'afb.13857':{
+  b300:{h:'https://t.afi-b.com/visit.php?a=o138570-U458351j&p=l983656w',i:'https://www.afi-b.com/upload_image/13857-1654701507-3.png',p:'https://t.afi-b.com/lead/o138570/l983656w/U458351j',w:300,ht:250,alt:'NO-LIMIT税理士'},
+  b320:{h:'https://t.afi-b.com/visit.php?a=o138570-J458347D&p=l983656w',i:'https://www.afi-b.com/upload_image/13857-1663899064-3.png',p:'https://t.afi-b.com/lead/o138570/l983656w/J458347D',w:320,ht:50,alt:'NO-LIMIT税理士'},
+  t:{h:'https://t.afi-b.com/visit.php?a=o138570-04579773&p=l983656w',p:'https://t.afi-b.com/lead/o138570/l983656w/04579773'}},
+'afb.13856':{
+  b300:{h:'https://t.afi-b.com/visit.php?a=U138560-S458360V&p=l983656w',i:'https://www.afi-b.com/upload_image/13856-1657991541-3.png',p:'https://t.afi-b.com/lead/U138560/l983656w/S458360V',w:300,ht:250,alt:'NO-LIMIT公認会計士'},
+  b320:{h:'https://t.afi-b.com/visit.php?a=U138560-y4583564&p=l983656w',i:'https://www.afi-b.com/upload_image/13856-1663032180-3.png',p:'https://t.afi-b.com/lead/U138560/l983656w/y4583564',w:320,ht:50,alt:'NO-LIMIT公認会計士'},
+  t:{h:'https://t.afi-b.com/visit.php?a=U138560-A457980N&p=l983656w',p:'https://t.afi-b.com/lead/U138560/l983656w/A457980N'}},
+'afb.16236':{
+  b300:{h:'https://t.afi-b.com/visit.php?a=m16236J-F522649m&p=l983656w',i:'https://www.afi-b.com/upload_image/16236-1763816055-3.png',p:'https://t.afi-b.com/lead/m16236J/l983656w/F522649m',w:300,ht:250,alt:'キャリコン'},
+  b320:{h:'https://t.afi-b.com/visit.php?a=m16236J-E522650H&p=l983656w',i:'https://www.afi-b.com/upload_image/16236-1760698356-3.png',p:'https://t.afi-b.com/lead/m16236J/l983656w/E522650H',w:320,ht:50,alt:'キャリコン'},
+  t:{h:'https://t.afi-b.com/visit.php?a=m16236J-2522182X&p=l983656w',p:'https://t.afi-b.com/lead/m16236J/l983656w/2522182X'}},
+'afb.16508':{
+  b300:{h:'https://t.afi-b.com/visit.php?a=X16508G-M529264h&p=l983656w',i:'https://www.afi-b.com/upload_image/16508-1771067287-3.png',p:'https://t.afi-b.com/lead/X16508G/l983656w/M529264h',w:300,ht:250,alt:'AUTHENTECH'},
+  b320:{h:'https://t.afi-b.com/visit.php?a=X16508G-G529265E&p=l983656w',i:'https://www.afi-b.com/upload_image/16508-1774163887-3.png',p:'https://t.afi-b.com/lead/X16508G/l983656w/G529265E',w:320,ht:50,alt:'AUTHENTECH'},
+  t:{h:'https://t.afi-b.com/visit.php?a=X16508G-Q5291487&p=l983656w',p:'https://t.afi-b.com/lead/X16508G/l983656w/Q5291487'}},
+'afb.12150':{
+  b300:{h:'https://t.afi-b.com/visit.php?a=t12150m-w400370l&p=l983656w',i:'https://www.afi-b.com/upload_image/12150-1602878110-3.jpg',p:'https://t.afi-b.com/lead/t12150m/l983656w/w400370l',w:300,ht:250,alt:'ロゼッタストーン・ラーニングセンター'},
+  b320:{h:'https://t.afi-b.com/visit.php?a=t12150m-4400372r&p=l983656w',i:'https://www.afi-b.com/upload_image/12150-1603623410-3.jpg',p:'https://t.afi-b.com/lead/t12150m/l983656w/4400372r',w:320,ht:50,alt:'ロゼッタストーン・ラーニングセンター'},
+  t:{h:'https://t.afi-b.com/visit.php?a=t12150m-U399886V&p=l983656w',p:'https://t.afi-b.com/lead/t12150m/l983656w/U399886V'}},
+'afb.15577':{
+  b300:{h:'https://t.afi-b.com/visit.php?a=215577p-k506367T&p=l983656w',i:'https://www.afi-b.com/upload_image/15577-1737339620-3.jpg',p:'https://t.afi-b.com/lead/215577p/l983656w/k506367T',w:300,ht:250,alt:'学研のオンライン英会話 初心者でも安心してレッスンできます！'},
+  b320:{h:'https://t.afi-b.com/visit.php?a=215577p-a5063687&p=l983656w',i:'https://www.afi-b.com/upload_image/15577-1731373820-3.jpg',p:'https://t.afi-b.com/lead/215577p/l983656w/a5063687',w:320,ht:50,alt:'学研のオンライン英会話 初心者でも安心してレッスンできます！'},
+  t:{h:'https://t.afi-b.com/visit.php?a=215577p-7506325v&p=l983656w',p:'https://t.afi-b.com/lead/215577p/l983656w/7506325v'}},
+'afb.11023':{
+  b300:{h:'https://t.afi-b.com/visit.php?a=P11023w-R371228o&p=l983656w',i:'https://www.afi-b.com/upload_image/11023-1567953480-3.png',p:'https://t.afi-b.com/lead/P11023w/l983656w/R371228o',w:300,ht:250,alt:'オンライン英会話のネイティブキャンプ'},
+  b320:{h:'https://t.afi-b.com/visit.php?a=P11023w-A371229c&p=l983656w',i:'https://www.afi-b.com/upload_image/11023-1568353280-3.png',p:'https://t.afi-b.com/lead/P11023w/l983656w/A371229c',w:320,ht:50,alt:'オンライン英会話のネイティブキャンプ'},
+  t:{h:'https://t.afi-b.com/visit.php?a=P11023w-c370232e&p=l983656w',p:'https://t.afi-b.com/lead/P11023w/l983656w/c370232e'}},
+'moshimo.1438':{
+  b468:{h:'//af.moshimo.com/af/c/click?a_id=5960631&p_id=1438&pc_id=2516&pl_id=21588',i:'//image.moshimo.com/af-img/0718/000000021588.jpg',p:'//i.moshimo.com/af/i/impression?a_id=5960631&p_id=1438&pc_id=2516&pl_id=21588',w:468,ht:60,alt:'',moshimo:true},
+  b234:{h:'//af.moshimo.com/af/c/click?a_id=5960631&p_id=1438&pc_id=2516&pl_id=21590',i:'//image.moshimo.com/af-img/0718/000000021590.jpg',p:'//i.moshimo.com/af/i/impression?a_id=5960631&p_id=1438&pc_id=2516&pl_id=21590',w:234,ht:60,alt:'',moshimo:true}}
 };
 function bn(offer,size){var c=CR[offer];return c&&c[size]?c[size]:null}
 var PX_STYLE='border:0;position:absolute;width:1px;height:1px;opacity:0;pointer-events:none';
@@ -89,7 +121,9 @@ function rootText(){var r=document.getElementById('root');return r?(r.innerText|
 function score(){var m=rootText().match(/(\d+)\s*\/\s*(\d+)\s*問正解/);if(!m||!+m[2])return null;return Math.round(100*(+m[1])/(+m[2]));}
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;}
 function ownLink(c,offer,slot,v,fmt,cr,layoutHint){
-  var a=el('a');a.href=c.h;a.target='_blank';a.rel=REL;a.setAttribute('data-qf-own','1');a.setAttribute('data-offer',offer);a.setAttribute('data-slot',slot);a.setAttribute('data-v',v);a.setAttribute('data-fmt',fmt||'');a.setAttribute('data-cr',cr);return a;}
+  var a=el('a');a.href=c.h;a.target='_blank';a.rel=REL;
+  if(c.moshimo){a.setAttribute('attributionsrc','');a.setAttribute('referrerpolicy','no-referrer-when-downgrade');}
+  a.setAttribute('data-qf-own','1');a.setAttribute('data-offer',offer);a.setAttribute('data-slot',slot);a.setAttribute('data-v',v);a.setAttribute('data-fmt',fmt||'');a.setAttribute('data-cr',cr);return a;}
 function bannerImg(c){var im=el('img');im.src=c.i;im.width=c.w;im.height=c.ht;im.alt=c.alt||'';im.setAttribute('style','border:0;display:block;max-width:100%;height:auto;margin:0 auto');return im;}
 
 /* ---------- copy B (facts only come from the already-published placement texts) ---------- */
@@ -124,11 +158,45 @@ var INJ={
   B:{title:'次の資格にFPを。無料の資料で講座の内容・料金を比べられます（損保一般とは別の資格）',cta:'無料で資料を請求（要登録）'}},
  ex269bbf05:{offer:SMART,
   A:{title:'関連学習：QC検定3級（4級の次のステップ）の動画講座',cta:'講座内容・料金を確認'},
-  B:{title:'4級の次は3級。動画で対策を始める（4級向けではありません）',cta:'3級講座の内容・料金を見る'}}
+  B:{title:'4級の次は3級。動画で対策を始める（4級向けではありません）',cta:'3級講座の内容・料金を見る'}},
+ zeirishi:{offer:'afb.13857',vkey:'inject20261207',
+  A:{title:'税理士・科目合格者向けの転職サービス（NO-LIMIT）／未経験の方は対象外です',cta:'NO-LIMITで転職を確認する'},
+  B:{title:'税理士・科目合格者向けの転職サービス（NO-LIMIT）／未経験の方は対象外です',cta:'NO-LIMITで転職を確認する'}},
+ boki1:{offer:'afb.13856',vkey:'inject20261207',
+  A:{title:'公認会計士・経理/財務の経験者向けの転職サービス（NO-LIMIT）／未経験の方は対象外です',cta:'NO-LIMITで転職を確認する'},
+  B:{title:'公認会計士・経理/財務の経験者向けの転職サービス（NO-LIMIT）／未経験の方は対象外です',cta:'NO-LIMITで転職を確認する'}},
+ boki2:{offer:'afb.13856',vkey:'inject20261207',
+  A:{title:'公認会計士・経理/財務の経験者向けの転職サービス（NO-LIMIT）／未経験の方は対象外です',cta:'NO-LIMITで転職を確認する'},
+  B:{title:'公認会計士・経理/財務の経験者向けの転職サービス（NO-LIMIT）／未経験の方は対象外です',cta:'NO-LIMITで転職を確認する'}},
+ ex634dee0f:{offer:'afb.13856',vkey:'inject20261207',
+  A:{title:'公認会計士・経理/財務の経験者向けの転職サービス（NO-LIMIT）／未経験の方は対象外です',cta:'NO-LIMITで転職を確認する'},
+  B:{title:'公認会計士・経理/財務の経験者向けの転職サービス（NO-LIMIT）／未経験の方は対象外です',cta:'NO-LIMITで転職を確認する'}},
+ ex9d2b89fc:{offer:'afb.13856',vkey:'inject20261207',
+  A:{title:'公認会計士・経理/財務の経験者向けの転職サービス（NO-LIMIT）／未経験の方は対象外です',cta:'NO-LIMITで転職を確認する'},
+  B:{title:'公認会計士・経理/財務の経験者向けの転職サービス（NO-LIMIT）／未経験の方は対象外です',cta:'NO-LIMITで転職を確認する'}},
+ nikkei:{offer:'afb.16236',vkey:'inject20261207',
+  A:{title:'20代・一都三県で転職を考える方向け：転職エージェントを複数紹介（キャリコン／面談完了で成果）',cta:'転職エージェントを確認する'},
+  B:{title:'20代・一都三県で転職を考える方向け：転職エージェントを複数紹介（キャリコン／面談完了で成果）',cta:'転職エージェントを確認する'}},
+ toeic:{ofA:'afb.16508',ofB:'afb.12150',vkey:'inject20261207',
+  ofCopyA:{title:'ビジネス英語を伸ばしたい方向け：英語コーチング（無料カウンセリング）／AUTHENTECH by アルク',cta:'無料カウンセリングに申し込む'},
+  ofCopyB:{title:'ビジネス英語を伸ばしたい方向け：英会話レッスン（入会）／ロゼッタストーン・ラーニングセンター',cta:'英会話レッスンを確認する'}},
+ eiken:{ofA:'afb.15577',ofB:'afb.11023',vkey:'inject20261207',
+  ofCopyA:{title:'英検対策に学研のオンライン英会話Kimini（無料体験・クレジットカード登録が必要）',cta:'無料体験に申し込む'},
+  ofCopyB:{title:'オンライン英会話のネイティブキャンプ 7日間無料体験',cta:'7日間無料で試す'}},
+ eiken2:{ofA:'afb.15577',ofB:'afb.11023',vkey:'inject20261207',
+  ofCopyA:{title:'英検対策に学研のオンライン英会話Kimini（無料体験・クレジットカード登録が必要）',cta:'無料体験に申し込む'},
+  ofCopyB:{title:'オンライン英会話のネイティブキャンプ 7日間無料体験',cta:'7日間無料で試す'}},
+ eiken3:{ofA:'afb.15577',ofB:'afb.11023',vkey:'inject20261207',
+  ofCopyA:{title:'英検対策に学研のオンライン英会話Kimini（無料体験・クレジットカード登録が必要）',cta:'無料体験に申し込む'},
+  ofCopyB:{title:'オンライン英会話のネイティブキャンプ 7日間無料体験',cta:'7日間無料で試す'}},
+ ex95bb0408:{offer:'moshimo.1438',moshimo:true,vkey:'inject20261207',A:{},B:{}}
 };
 var GUIDE_INJ={'smart-qc':{offer:SMART,slot:'review_bottom',
   A:{title:'QC検定3級を動画で学ぶ（SMART合格講座）',desc:'全日本情報学習振興協会のQC検定3級対策講座です。講座内容と料金は公式ページで確認できます。',cta:'講座内容・料金を確認'},
-  B:{title:'通勤時間や昼休みに、動画でQC検定3級の対策を',desc:'全日本情報学習振興協会のSMART合格講座（QC検定3級対象・約4時間の動画）。内容と料金は公式ページで確認できます。',cta:'3級講座の内容・料金を見る'}}};
+  B:{title:'通勤時間や昼休みに、動画でQC検定3級の対策を',desc:'全日本情報学習振興協会のSMART合格講座（QC検定3級対象・約4時間の動画）。内容と料金は公式ページで確認できます。',cta:'3級講座の内容・料金を見る'}},
+'nikkei-career':{offer:'afb.16236',slot:'review_bottom',
+  A:{title:'20代・一都三県で転職を考える方向け：転職エージェントを複数紹介（キャリコン／面談完了で成果）',desc:'20代の転職相談に特化した無料サービスです。複数の転職エージェントをまとめて紹介します（面談完了で成果）。',cta:'転職エージェントを確認する'},
+  B:{title:'20代・一都三県で転職を考える方向け：転職エージェントを複数紹介（キャリコン／面談完了で成果）',desc:'20代の転職相談に特化した無料サービスです。複数の転職エージェントをまとめて紹介します（面談完了で成果）。',cta:'転職エージェントを確認する'}}};
 
 /* ---------- CSS ---------- */
 function css(){if(document.getElementById('qf-offers-css'))return;var s=document.createElement('style');s.id='qf-offers-css';
@@ -188,7 +256,7 @@ function showBar(o){
     var bw=el('span','qb-bw'),top=el('span','qb-top');top.appendChild(el('span','qb-pr','広告 / PR'));
     if(o.repHref){var r0=el('a','qb-r','報告');r0.href=o.repHref;r0.target='_blank';r0.rel='noopener noreferrer';top.appendChild(r0);}
     bw.appendChild(top);
-    var bl=ownLink(o.banner,o.offer,o.slot,o.v,o.fmt,'banner');bl.appendChild(bannerImg(o.banner));bw.appendChild(bl);bw.appendChild(pixel(o.banner.p));
+    var bl=ownLink(o.banner,o.offer,o.slot,o.v,o.fmt,'banner');bl.appendChild(bannerImg(o.banner));bw.appendChild(bl);var mpx=pixel(o.banner.p);if(o.banner.moshimo)mpx.setAttribute('loading','lazy');bw.appendChild(mpx);
     bar.appendChild(bw);
   }else{
     main=el('a','qb-main');main.href=o.href;main.target='_blank';main.rel=REL;
@@ -284,9 +352,17 @@ function inject(){
   for(var i=0;i<as.length;i++){if(!as[i].closest('#'+BAR_ID)&&!as[i].closest('.qf-bn')&&active(as[i]))slotActive=true;}
   var want=homeActive()&&!slotActive&&!closed();
   if(!want){if(bar&&bar.__inj)removeBar();return;}
-  var c=CR[cfg.offer],t=cfg[ab.copy],b320=bn(cfg.offer,'b320');
+  var vkey=cfg.vkey||'inject20261205';
+  /* moshimo banner-only offer */
+  if(cfg.moshimo){
+    var mb=innerWidth<=480?CR[cfg.offer].b234:CR[cfg.offer].b468;if(!mb)return;
+    showBar({key:'inj|'+cfg.offer,inj:true,offer:cfg.offer,slot:'review_bottom',v:vkey,fmt:'X',layout:LAYOUT_INJ,eff:'na',title:'',cta:'',href:'',banner:mb});return;}
+  /* 50/50 offer variant */
+  var offerKey=cfg.ofA?(ab.of==='A'?cfg.ofA:cfg.ofB):cfg.offer;
+  var t=cfg.ofA?(ab.of==='A'?cfg.ofCopyA:cfg.ofCopyB):cfg[ab.copy];
+  var c=CR[offerKey],b320=bn(offerKey,'b320');
   var eff=b320?(ab.cr==='B'?'banner':'text'):'na';
-  showBar({key:'inj|'+cfg.offer,inj:true,offer:cfg.offer,slot:'review_bottom',v:'inject20261205',fmt:'X',layout:LAYOUT_INJ,eff:eff,
+  showBar({key:'inj|'+offerKey,inj:true,offer:offerKey,slot:'review_bottom',v:vkey,fmt:'X',layout:LAYOUT_INJ,eff:eff,
     title:t.title,cta:t.cta+' →',href:c.t.h,own:true,banner:eff==='banner'?b320:null,px:c.t.p});
 }
 function scan(){
