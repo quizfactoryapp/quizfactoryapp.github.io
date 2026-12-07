@@ -346,6 +346,8 @@ function homeActive(){var h=document.querySelector('[data-testid="home-practice"
 function inject(){
   /* Sonpo FP is an optional result-page offer; never inject it on home. */
   if(SLUG==='ex112cd111')return;
+  /* Keep reviewed exam pages on their selected/optional/suppressed route until offer-specific review. */
+  if(/^(zeirishi|boki1|ex634dee0f|ex9d2b89fc|toeic|eiken|eiken2|eiken3|ex95bb0408)$/.test(SLUG))return;
   var cfg=INJ[SLUG];if(!cfg||IS_GUIDE)return;
   var bar=document.getElementById(BAR_ID);
   var slotActive=false,as=document.querySelectorAll('a[href*="'+RURL+'"]');
