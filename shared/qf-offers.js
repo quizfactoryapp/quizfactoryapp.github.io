@@ -1,4 +1,4 @@
-/*! qf-offers.js 20261207b — affiliate A/B tests (copy x format x creative) + affiliate_impression for quizfactoryapp.github.io
+/*! qf-offers.js 20261207c — affiliate A/B tests (copy x format x creative) + affiliate_impression for quizfactoryapp.github.io
  *  Standalone on purpose: survives Expo re-exports as long as index.html keeps the <script src="/shared/qf-offers.js"> tag.
  *  - Sticky assignment (localStorage "qf_ab2"): copy A/B (A = existing text, B = benefit/score text),
  *    fmt A/B (A = existing in-flow card, B = compact bar pinned above the tab bar; on /guide/ pages: A = bottom, B = top),
@@ -298,11 +298,26 @@ function showBar(o){
     var bw=el('span','qb-bw'),top=el('span','qb-top');top.appendChild(el('span','qb-pr','広告 / PR'));
     if(o.repHref){var r0=el('a','qb-r','報告');r0.href=o.repHref;r0.target='_blank';r0.rel='noopener noreferrer';top.appendChild(r0);}
     bw.appendChild(top);
-    var bl=ownLink(o.banner,o.offer,o.slot,o.v,o.fmt,'banner');bl.appendChild(bannerImg(o.banner));bw.appendChild(bl);var mpx=pixel(o.banner.p);if(o.banner.moshimo)mpx.setAttribute('loading','lazy');bw.appendChild(mpx);
+    var bi=bannerImg(o.banner);
+    bi.addEventListener('error',function(){
+      if(!bar.parentNode||!bw.parentNode)return;
+      if(!o.title){bar.parentNode.removeChild(bar);return;}
+      bar.setAttribute('data-qf-cr','text');
+      var fb=el('a','qb-main');fb.href=o.href||o.banner.h;fb.target='_blank';fb.rel=REL;
+      if(o.own){fb.setAttribute('data-qf-own','1');fb.setAttribute('data-offer',o.offer);fb.setAttribute('data-slot',o.slot);fb.setAttribute('data-v',o.v);fb.setAttribute('data-fmt',o.fmt||'');fb.setAttribute('data-cr','text');}
+      else if(o.pm){fb.setAttribute('data-qf-pm',o.pm);}
+      var lf=el('span','qb-l'),tf=el('span','qb-top');tf.appendChild(el('span','qb-pr','広告 / PR'));
+      if(o.repHref){var rf=el('a','qb-r','報告');rf.href=o.repHref;rf.target='_blank';rf.rel='noopener noreferrer';tf.appendChild(rf);}
+      lf.appendChild(tf);lf.appendChild(el('span','qb-t',o.title));fb.appendChild(lf);fb.appendChild(el('span','qb-c',o.cta));
+      bar.removeChild(bw);var xb=bar.querySelector('button.qb-x');if(xb)bar.insertBefore(fb,xb);else bar.appendChild(fb);
+    });
+    var bl=ownLink(o.banner,o.offer,o.slot,o.v,o.fmt,'banner');bl.appendChild(bi);bw.appendChild(bl);
+    var mpx=pixel(o.banner.p);if(o.banner.moshimo)mpx.setAttribute('loading','lazy');bw.appendChild(mpx);
     bar.appendChild(bw);
   }else{
     main=el('a','qb-main');main.href=o.href;main.target='_blank';main.rel=REL;
     if(o.own){main.setAttribute('data-qf-own','1');main.setAttribute('data-offer',o.offer);main.setAttribute('data-slot',o.slot);main.setAttribute('data-v',o.v);main.setAttribute('data-fmt',o.fmt||'');main.setAttribute('data-cr',o.eff);}
+    else if(o.pm){main.setAttribute('data-qf-pm',o.pm);}
     var lc=el('span','qb-l'),top2=el('span','qb-top');top2.appendChild(el('span','qb-pr','広告 / PR'));
     if(o.repHref){var r=el('a','qb-r','報告');r.href=o.repHref;r.target='_blank';r.rel='noopener noreferrer';top2.appendChild(r);}
     lc.appendChild(top2);lc.appendChild(el('span','qb-t',o.title));main.appendChild(lc);main.appendChild(el('span','qb-c',o.cta));bar.appendChild(main);
@@ -375,7 +390,11 @@ function process(a){
   if(wrap&&!plain)wrap.setAttribute('data-qf-cr',eff);else a.setAttribute('data-qf-cr',eff);
   if(!a.__qfpx&&!plain&&CR[P.offer]&&CR[P.offer].t&&!(eff==='banner')){a.__qfpx=1;var px=pixel(CR[P.offer].t.p);if(useBar){a.__qfpxel=px;}else if(wrap&&wrap.parentNode){wrap.parentNode.insertBefore(px,wrap.nextSibling);}}
   if(useBar){
-    if(active(a)){collapse(wrap);var rep=wrap&&wrap.querySelector('a[href*="/report"]');
+    if(active(a)){
+      /* don't replace a home_inline bar that's already showing on the home view */
+      var hbar=document.getElementById(BAR_ID);
+      if(hbar&&/^home\|/.test(hbar.__key||'')&&homeActive()){return;}
+      collapse(wrap);var rep=wrap&&wrap.querySelector('a[href*="/report"]');
       showBar({key:'s|'+P.offer+'|'+P.slot,src:a,wrap:wrap,restoreWrap:wrap,offer:P.offer,slot:P.slot,v:baseV(P.v),fmt:ab.fmt,layout:(eff==='banner'?LAYOUT_BNBAR:LAYOUT_BAR),eff:eff,
         title:info.nTitle,cta:info.nCta+' →',href:a.href,banner:eff==='banner'?b320:null,repHref:rep?rep.href:'',px:a.__qfpxel?CR[P.offer].t.p:''});}
     return;
@@ -390,7 +409,7 @@ function inject(){
   /* Sonpo FP is an optional result-page offer; never inject it on home. */
   if(SLUG==='ex112cd111')return;
   /* Keep reviewed exam pages on their selected/optional/suppressed route until offer-specific review. */
-  if(/^(zeirishi|boki1|ex634dee0f|ex9d2b89fc|toeic|eiken|eiken2|eiken3|ex95bb0408)$/.test(SLUG))return;
+  if(/^(zeirishi|boki1|ex634dee0f|ex9d2b89fc|toeic|eiken|eiken2|eiken3|ex95bb0408|nikkei|boki2)$/.test(SLUG))return;
   var cfg=INJ[SLUG];if(!cfg||IS_GUIDE)return;
   var bar=document.getElementById(BAR_ID);
   var slotActive=false,as=document.querySelectorAll('a[href*="'+RURL+'"]');
@@ -455,12 +474,24 @@ var homeInlineDone=false;
 function checkHomeInline(){
   if(homeInlineDone||IS_GUIDE)return;
   if(GUARD9.test(SLUG)||SLUG==='ex112cd111')return;
-  if(INJ[SLUG])return; /* INJ-managed pages have their own bar; don't double-up */
+  if(INJ[SLUG]&&SLUG!=='nikkei'&&SLUG!=='boki2')return; /* INJ-managed pages have their own bar; don't double-up */
   if(!homeActive())return;
-  /* skip if any ad unit is already visible */
-  var bar=document.getElementById(BAR_ID);if(bar&&active(bar))return;
-  var wl=document.querySelectorAll('a[href*="'+RURL+'"]');
-  for(var i=0;i<wl.length;i++){var _w=wl[i];if(!_w.closest('#'+BAR_ID)&&!_w.closest('.qf-bn')&&!_w.closest('.qf-ic')&&!_w.closest('.qf-seo-offer')&&_w.getAttribute('data-qf-pm')===null&&active(_w))return;}
+  var needsHomeFix=!!(INJ[SLUG]); /* nikkei/boki2: home_inline replaces INJ; pre-claim worker links */
+  if(needsHomeFix){
+    /* mark all un-pm'd worker links so process() won't re-create scan bars after home_inline takes over */
+    var allWl=document.querySelectorAll('a[href*="'+RURL+'"]');
+    for(var j=0;j<allWl.length;j++){var aw=allWl[j];if(!aw.closest('#'+BAR_ID)&&!aw.closest('.qf-bn')&&!aw.closest('.qf-ic')&&!aw.closest('.qf-seo-offer')&&aw.getAttribute('data-qf-pm')===null)aw.setAttribute('data-qf-pm','_hi');}
+    var bar=document.getElementById(BAR_ID);if(bar&&active(bar)&&!bar.__src)return;if(bar)removeBar();
+  }else{
+    /* skip only when an ad "owns" the home context; scan()-sourced bars yield to home_inline */
+    var bar=document.getElementById(BAR_ID);
+    if(bar&&active(bar)){
+      if(!bar.__src)return; /* INJ bar or home_inline bar: don't double-up */
+      bar.__src.setAttribute('data-qf-pm','_hi');removeBar();
+    }
+    var wl=document.querySelectorAll('a[href*="'+RURL+'"]');
+    for(var i=0;i<wl.length;i++){var _w=wl[i];if(!_w.closest('#'+BAR_ID)&&!_w.closest('.qf-bn')&&!_w.closest('.qf-ic')&&!_w.closest('.qf-seo-offer')&&_w.getAttribute('data-qf-pm')===null&&active(_w)){if(_w.getBoundingClientRect().top<innerHeight)return;_w.setAttribute('data-qf-pm','_hi');}}
+  }
   if(closed())return;
   /* kick off fetch; will re-call via sched once placement arrives */
   var app=appKey(SLUG);
@@ -481,7 +512,7 @@ function checkHomeInline(){
       var eff=b320h?(ab.cr==='B'?'banner':'text'):'na';
       homeInlineDone=true;
       if(ab.fmt==='B'){
-        showBar({key:'home|'+offer,inj:false,offer:offer,slot:'home_inline',v:v,fmt:ab.fmt,layout:(eff==='banner'?LAYOUT_BNBAR:LAYOUT_BAR),eff:eff,title:title,cta:cta+' →',href:href,own:false,banner:eff==='banner'?b320h:null,repHref:repHref,px:''});
+        showBar({key:'home|'+offer,inj:false,offer:offer,slot:'home_inline',v:v,fmt:ab.fmt,layout:(eff==='banner'?LAYOUT_BNBAR:LAYOUT_BAR),eff:eff,title:title,cta:cta+' →',href:href,own:false,pm:'H',banner:eff==='banner'?b320h:null,repHref:repHref,px:''});
         return;
       }
       var card=buildInlineCard({layout:LAYOUT_HOME,offer:offer,slot:'home_inline',v:v,eff:eff,title:title,cta:cta,href:href,own:false,pm:'H',b300:bn(offer,'b300'),b320:b320h,repHref:repHref,px:''});
