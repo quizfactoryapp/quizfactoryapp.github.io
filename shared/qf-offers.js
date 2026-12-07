@@ -104,6 +104,8 @@ function blockedInline(offer){
 }
 
 /* ---------- guard patterns ---------- */
+/* Reviewed pages retain their bundle-owned after-answer, audience-gated or suppressed ad route. */
+var REVIEWED_INLINE=/^(ap|boiler2|boki1|care_mgr|chinkan|chusho|color|color2|db_spec|denki1|denki2|denki3|doboku1|eiken|eiken2|eiken3|eisei|energy|es|ex013c228f|ex04d7d43c|ex06510504|ex06ad2c69|ex0930432f|ex09f7fb4a|ex0bb837ae|ex0c9e000b|ex0cde326e|ex106354ec|ex112cd111|ex113578ed|ex15183a20|ex1679190c|ex17d7f19c|ex17ec2b68|ex1d98ba44|ex20029301|ex22586fe5|ex269bbf05|ex275dea14|ex277dc6f9|ex2a055bb5|ex2df676f9|ex36fea161|ex37409a83|ex379b4eef|ex3a46fced|ex3f76784a|ex407893ba|ex4d4605ac|ex522f6f0b|ex52d00663|ex5a2d97b3|ex5aaf7094|ex6025df11|ex626dc4bc|ex634dee0f|ex649237e0|ex67214304|ex67265d3b|ex674b2ab0|ex69f837a8|ex6a470e91|ex6c23adc1|ex6d5e461e|ex6e6d6e31|ex7099d8f7|ex7933cb6c|ex7c42d8ab|ex7c941e56|ex7d0d3d4e|ex81469a69|ex8338970d|ex8795ce8f|ex88c6d123|ex89f6a3f0|ex8c0b0a03|ex8c25abbb|ex8c3fbfa1|ex8da6b448|ex95bb0408|ex971f57c8|ex97baa37f|ex9d2b89fc|exa1f5da38|exa27769fb|exa5db14bd|exa81a0bad|exabb379db|exb378a234|exb4b077e2|exb557b798|exb59bf24e|exb848e3d7|exb9a5cfcc|excfb9b294|exd13cddb0|exd14629c6|exd14f1ad5|exd6a1e5c0|exd862ce57|exdb12582d|exdc94f3df|exe0ed6e8d|exe2723613|exe56e7a22|exef1f30e9|exf2a25fd0|exf3fe7edd|exf457f1b9|exf616e943|exf6473e68|exfe364e21|fe|fudosan|g_test|gaimuin1|hisho2|hoiku|hsk|ict|it_sec|jlpt|kaigo|kangoushi|kanji|kanri|kgy_aoiro_shinkoku|kgy_freelance_keiyaku|kgy_fukugyou_zei|kgy_houjinka_handan|kgy_invoice_seido|kgy_kaigyo_todoke|kgy_kakutei_shinkoku|kgy_shikin_chotatsu|kgy_virtual_office|kiken1|kiken4|kishou|mankan|mos|nw_spec|python3|q2cad2|qc3|rikutoku|sc|seishinhoken|shakaifukushi|sharoshi|shihoshiken|shihoshoshi|shoubou6|sokuryou|suken|takken2|takkyo|toeic|topik|touroku|tsukanshi|unten|web|zeirishi)$/;
 var GUARD9=/^(zeirishi|boki1|ex634dee0f|ex9d2b89fc|toeic|eiken|eiken2|eiken3|ex95bb0408)$/;
 var LANG_SLUGS=/^(jlpt|topik|hsk)$/;
 
@@ -472,6 +474,7 @@ function buildInlineCard(o){
 /* ---------- home_inline slot ---------- */
 var homeInlineDone=false;
 function checkHomeInline(){
+  if(REVIEWED_INLINE.test(SLUG))return;
   if(homeInlineDone||IS_GUIDE)return;
   if(GUARD9.test(SLUG)||SLUG==='ex112cd111')return;
   if(INJ[SLUG]&&SLUG!=='nikkei'&&SLUG!=='boki2')return; /* INJ-managed pages have their own bar; don't double-up */
@@ -550,6 +553,7 @@ function _insertAfterHomeBtn(card,offer,slot,v,eff){
 var RESULT_TOP_ENABLED=false;
 var resultTopCard=null,resultHiddenBottom=[],lastResultOn=false;
 function checkResultTop(){
+  if(REVIEWED_INLINE.test(SLUG))return;
   if(!RESULT_TOP_ENABLED)return;
   var sc=score();
   var rt=rootText();
@@ -650,6 +654,7 @@ function _showResultTop(p,workerSlot,sc){
 /* ---------- practice_inline slot ---------- */
 var practiceAnswers=0,lastPracticeNextPresent=false,practiceCard=null;
 function checkPracticeInline(){
+  if(REVIEWED_INLINE.test(SLUG))return;
   var hp=location.pathname+location.hash;
   var isPractice=hp.indexOf('/practice')>=0;
   if(!isPractice){
@@ -708,6 +713,7 @@ function checkPracticeInline(){
 /* ---------- seo_inline slot ---------- */
 var seoInlineDone=false;
 function checkSeoInline(){
+  if(REVIEWED_INLINE.test(SLUG))return;
   if(seoInlineDone||IS_GUIDE)return;
   if(GUARD9.test(SLUG)||SLUG==='ex112cd111')return;
   var seo=document.getElementById('qf-seo');if(!seo)return;
