@@ -1,4 +1,4 @@
-/*! qf-offers.js 20261207a — affiliate A/B tests (copy x format x creative) + affiliate_impression for quizfactoryapp.github.io
+/*! qf-offers.js 20261207b — affiliate A/B tests (copy x format x creative) + affiliate_impression for quizfactoryapp.github.io
  *  Standalone on purpose: survives Expo re-exports as long as index.html keeps the <script src="/shared/qf-offers.js"> tag.
  *  - Sticky assignment (localStorage "qf_ab2"): copy A/B (A = existing text, B = benefit/score text),
  *    fmt A/B (A = existing in-flow card, B = compact bar pinned above the tab bar; on /guide/ pages: A = bottom, B = top),
@@ -7,12 +7,14 @@
  *    ab_creative = banner | text | na (na: no official banner of the needed size exists for that program, so both arms see text).
  *  - Banner/own links use the ASP's official code unchanged (href, img, 1x1 pixel), rel contains nofollow, PR label kept on every variant.
  *  - Home slots that the app does not render (ex112cd111, ex269bbf05) get a pinned bar from here (layout qf_bar_inject_20261205).
+ *  - New slots 20261207b: home_inline (home_card A / bar B), practice_inline (3+ answers), seo_inline (#qf-seo FAQ). result_top disabled (RESULT_TOP_ENABLED=false): SPA exam nav unverifiable via CDP.
  *  - Test mode: ?qf_ab=BAB (copy,fmt,creative; creative B|T, default T) forces an arm and sends NO analytics events. ?qf_ab=off disables everything. */
 (function(){
 if(window.__qfOffers)return;
 try{
 var EP='openclaw-affiliate.twoapplesaas.workers.dev',RURL=EP+'/r/',VER='20261205a',BAR_ID='qf-offer-bar';
 var LAYOUT_BAR='qf_bar_20261205',LAYOUT_GUIDE='qf_guide_card_20261205',LAYOUT_BN='qf_banner_card_20261205',LAYOUT_BNBAR='qf_banner_bar_20261205',LAYOUT_INJ='qf_bar_inject_20261205',LAYOUT_BNGUIDE='qf_banner_guide_20261205';
+var LAYOUT_HOME='qf_home_card_20261207',LAYOUT_RESULT='qf_result_card_20261207',LAYOUT_PRACTICE='qf_practice_card_20261207',LAYOUT_SEO='qf_seo_link_20261207';
 var q=(location.search.match(/[?&]qf_ab=([^&]*)/)||[])[1];
 if(q==='off')return;
 function load(){try{return JSON.parse(localStorage.getItem('qf_ab2')||'null')}catch(e){return null}}
@@ -84,6 +86,27 @@ var CR={
   b234:{h:'//af.moshimo.com/af/c/click?a_id=5960631&p_id=1438&pc_id=2516&pl_id=21590',i:'//image.moshimo.com/af-img/0718/000000021590.jpg',p:'//i.moshimo.com/af/i/impression?a_id=5960631&p_id=1438&pc_id=2516&pl_id=21590',w:234,ht:60,alt:'',moshimo:true}}
 };
 function bn(offer,size){var c=CR[offer];return c&&c[size]?c[size]:null}
+
+/* ---------- app key table (web slug → Worker app key; default: slug+"-quiz") ---------- */
+var APP_KEYS={
+  'color':'color3-quiz','qc3':'q3b2ff671f-quiz',
+  'denki3':'exam7e74071d-quiz','eiken':'examd70c26e0-quiz','kanji':'exam0f10d972-quiz',
+  'jlpt':'exama5e0aa5a-quiz','suken':'exam5a8b4f78-quiz',
+  'doboku1':'1f2814b72-quiz','doboku2':'203b733c4-quiz','kenchiku1':'1a786b1fd-quiz','rikutoku':'riku_tokubetsu-quiz'
+};
+function appKey(s){return APP_KEYS[s]||s+'-quiz';}
+/* block certain offers from new inline slots (INJ-managed slots are exempt) */
+var HISTAR=['afb.13857','afb.13856'];
+function blockedInline(offer){
+  if(HISTAR.indexOf(offer)>=0)return true; /* NO-LIMIT: INJ-only */
+  if(offer==='afb.16236'&&SLUG==='ex8da6b448')return true; /* キャリコン: forbidden on career-con page */
+  return false;
+}
+
+/* ---------- guard patterns ---------- */
+var GUARD9=/^(zeirishi|boki1|ex634dee0f|ex9d2b89fc|toeic|eiken|eiken2|eiken3|ex95bb0408)$/;
+var LANG_SLUGS=/^(jlpt|topik|hsk)$/;
+
 var PX_STYLE='border:0;position:absolute;width:1px;height:1px;opacity:0;pointer-events:none';
 function pixel(u){var i=document.createElement('img');i.src=u;i.width=1;i.height=1;i.alt='';i.setAttribute('style',PX_STYLE);return i;}
 var REL='nofollow sponsored noopener noreferrer';
@@ -112,7 +135,8 @@ function ev(n,p){
 function parse(a){try{var u=new URL(a.href);var m=u.pathname.match(/^\/r\/(.+)$/);if(u.hostname!==EP||!m)return null;
   return{offer:decodeURIComponent(m[1]),slot:u.searchParams.get('slot')||'',app:u.searchParams.get('app')||'',v:u.searchParams.get('v')||'A'};}catch(e){return null}}
 function suffix(){return '.c'+ab.copy+'.f'+ab.fmt+'.k'+ab.cr}
-function baseV(v){return String(v||'A').replace(/\.c[AB]\.f[A-Z]+(\.k[BT])?$/,'')}
+/* strip optional .pX placement-marker then existing copy/fmt/cr suffix */
+function baseV(v){return String(v||'A').replace(/(\.p[HPRS])?\.c[AB]\.f[A-Z]+(\.k[BT])?$/,'');}
 function leaves(a){var out=[],all=a.querySelectorAll('*');
   for(var i=0;i<all.length;i++){var e=all[i];if(e.children.length)continue;var t=(e.textContent||'').trim();if(t)out.push({el:e,t:t});}
   return out;}
@@ -215,7 +239,25 @@ s.textContent='#'+BAR_ID+'{position:absolute;left:0;right:0;z-index:5;box-sizing
 '.qf-gcard .qg-l{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}.qf-gcard .qg-pr{background:#475569;color:#fff;font-size:12px;font-weight:700;padding:3px 8px;border-radius:4px}.qf-gcard .qg-h{color:#475569;font-size:12px}'+
 '.qf-gcard img.qg-img{display:block;width:100%;max-width:360px;height:auto;border-radius:8px;margin:8px auto}.qf-gcard .qg-t{font-size:16px;font-weight:700;line-height:1.5;margin-bottom:6px}.qf-gcard .qg-d{font-size:14px;line-height:1.6;color:#475569;margin-bottom:12px}'+
 '.qf-gcard .qg-c{display:flex;align-items:center;justify-content:center;min-height:44px;background:#2563EB;color:#fff;font-size:14px;font-weight:700;border-radius:8px;padding:0 12px}.qf-gcard a.qg-r{display:block;text-align:center;font-size:12px;color:#475569;margin-top:6px;text-decoration:underline}'+
-'.qf-gcard.qg-bn{text-align:center}.qf-gcard.qg-bn .qg-l{justify-content:center}';
+'.qf-gcard.qg-bn{text-align:center}.qf-gcard.qg-bn .qg-l{justify-content:center}'+
+/* inline cards (home, practice, result) */
+'.qf-ic{margin:8px 12px;border:1px solid #CBD5E1;border-radius:12px;overflow:hidden;background:#fff;font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;box-shadow:0 1px 4px rgba(15,23,42,.08)}'+
+'.qf-ic .qic-top{display:flex;justify-content:space-between;align-items:center;padding:7px 12px 0;gap:8px}'+
+'.qf-ic .qic-pr{background:#475569;color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:3px;white-space:nowrap}'+
+'.qf-ic a.qic-rp{font-size:10px;color:#9CA3AF;text-decoration:underline}'+
+'.qf-ic a.qic-main{display:flex;align-items:center;justify-content:space-between;padding:7px 12px 10px;text-decoration:none;color:#1E293B;gap:8px}'+
+'.qf-ic .qic-t{font-size:13px;font-weight:700;line-height:1.4;flex:1;min-width:0}'+
+'.qf-ic .qic-c{flex:none;background:#2563EB;color:#fff;font-size:11px;font-weight:700;border-radius:8px;padding:5px 9px;min-height:34px;display:flex;align-items:center;text-align:center;max-width:38%}'+
+'.qf-ic .qrc-sc{padding:7px 12px 0;font-size:12px;color:#475569;line-height:1.4}'+
+'.qf-ic .qic-bn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 12px 10px}'+
+/* seo inline */
+'.qf-seo-offer{margin:16px 0 24px;padding:12px 16px;border:1px solid #e5e7eb;border-radius:8px;background:#f9fafb;font-size:14px}'+
+'.qf-seo-offer .qso-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}'+
+'.qf-seo-offer .qso-pr{background:#475569;color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:3px}'+
+'.qf-seo-offer .qso-h{font-size:13px;font-weight:600;color:#374151}'+
+'.qf-seo-offer a.qso-main{display:block;color:#2563eb;font-weight:600;line-height:1.6;margin-bottom:4px}'+
+'.qf-seo-offer a.qso-r{font-size:11px;color:#9ca3af;text-decoration:underline}'+
+'.qf-result-hidden{display:none!important}';
 (document.head||document.documentElement).appendChild(s);}
 
 /* ---------- impression (>=50% visible for 1s, once) ---------- */
@@ -307,6 +349,7 @@ function infoFor(a,wrap){
 function process(a){
   var P=parse(a);if(!P)return;
   if(a.closest('#'+BAR_ID)||a.closest('.qf-bn')||a.closest('.qf-gcard'))return;
+  if(a.closest('.qf-ic')||a.closest('.qf-seo-offer')||a.getAttribute('data-qf-pm')!==null)return;
   var guide=!!a.closest('[data-qf-offer]');
   var plain=!!a.closest('details'); /* collapsed <details> course cards (cv20261015*ui pilots): leave text/format untouched, measure only */
   var wrap=a.closest('[data-affiliate-layout]')||a.parentElement;
@@ -351,7 +394,7 @@ function inject(){
   var cfg=INJ[SLUG];if(!cfg||IS_GUIDE)return;
   var bar=document.getElementById(BAR_ID);
   var slotActive=false,as=document.querySelectorAll('a[href*="'+RURL+'"]');
-  for(var i=0;i<as.length;i++){if(!as[i].closest('#'+BAR_ID)&&!as[i].closest('.qf-bn')&&active(as[i]))slotActive=true;}
+  for(var i=0;i<as.length;i++){var _a=as[i];if(!_a.closest('#'+BAR_ID)&&!_a.closest('.qf-bn')&&!_a.closest('.qf-ic')&&!_a.closest('.qf-seo-offer')&&_a.getAttribute('data-qf-pm')===null&&active(_a))slotActive=true;}
   var want=homeActive()&&!slotActive&&!closed();
   if(!want){if(bar&&bar.__inj)removeBar();return;}
   var vkey=cfg.vkey||'inject20261205';
@@ -367,6 +410,299 @@ function inject(){
   showBar({key:'inj|'+offerKey,inj:true,offer:offerKey,slot:'review_bottom',v:vkey,fmt:'X',layout:LAYOUT_INJ,eff:eff,
     title:t.title,cta:t.cta+' →',href:c.t.h,own:true,banner:eff==='banner'?b320:null,px:c.t.p});
 }
+
+/* ---------- placement cache (sessionStorage, one entry per appKey+slot per session) ---------- */
+var plcQ={}; /* {key: 'pending'|placement|null} */
+function getPlacement(app,slot,cb){
+  var key=app+'\0'+slot;
+  if(key in plcQ){if(plcQ[key]!=='pending')cb(plcQ[key]);else(plcQ[key+'_q']=plcQ[key+'_q']||[]).push(cb);return;}
+  var sk='qf_wp:'+key;
+  try{var sc=sessionStorage.getItem(sk);if(sc!==null){plcQ[key]=JSON.parse(sc);cb(plcQ[key]);return;}}catch(e){}
+  plcQ[key]='pending';plcQ[key+'_q']=[cb];
+  fetch('https://'+EP+'/v1/placements/'+encodeURIComponent(app)+'?slot='+encodeURIComponent(slot)+'&noAdmob=1')
+    .then(function(r){return r.ok?r.json():null})
+    .then(function(dd){
+      var p=dd&&dd.placement||null;plcQ[key]=p;
+      try{sessionStorage.setItem(sk,JSON.stringify(p));}catch(e){}
+      var q=plcQ[key+'_q']||[];for(var i=0;i<q.length;i++)q[i](p);
+    }).catch(function(){
+      plcQ[key]=null;var q=plcQ[key+'_q']||[];for(var i=0;i<q.length;i++)q[i](null);
+    });
+}
+
+/* ---------- inline card builder (home_inline and practice_inline) ---------- */
+function buildInlineCard(o){
+  /* o: {layout, offer, slot, v, eff, title, cta, href, own, b300, b320, repHref, px} */
+  var card=el('div','qf-ic');card.setAttribute('data-affiliate-layout',o.layout);card.setAttribute('data-qf-cr',o.eff);
+  var top=el('div','qic-top');top.appendChild(el('span','qic-pr','広告 / PR'));
+  if(o.repHref){var rp=el('a','qic-rp','この広告を報告');rp.href=o.repHref;rp.target='_blank';rp.rel='noopener noreferrer';top.appendChild(rp);}
+  card.appendChild(top);
+  if(o.eff==='banner'&&o.b300){
+    var bw=el('div','qic-bn');
+    var bl=ownLink(o.b300,o.offer,o.slot,o.v,ab.fmt,'banner');bl.appendChild(bannerImg(o.b300));bw.appendChild(bl);bw.appendChild(pixel(o.b300.p));card.appendChild(bw);
+  }else{
+    var lk=el('a','qic-main');lk.href=o.href;lk.target='_blank';lk.rel=REL;
+    if(o.own){lk.setAttribute('data-qf-own','1');lk.setAttribute('data-offer',o.offer);lk.setAttribute('data-slot',o.slot);lk.setAttribute('data-v',o.v);lk.setAttribute('data-fmt',ab.fmt);lk.setAttribute('data-cr',o.eff);}
+    else{lk.setAttribute('data-qf-pm',o.pm||'');}
+    lk.appendChild(el('span','qic-t',o.title));lk.appendChild(el('span','qic-c',o.cta+' →'));card.appendChild(lk);
+    if(o.px)card.appendChild(pixel(o.px));
+  }
+  return card;
+}
+
+/* ---------- home_inline slot ---------- */
+var homeInlineDone=false;
+function checkHomeInline(){
+  if(homeInlineDone||IS_GUIDE)return;
+  if(GUARD9.test(SLUG)||SLUG==='ex112cd111')return;
+  if(INJ[SLUG])return; /* INJ-managed pages have their own bar; don't double-up */
+  if(!homeActive())return;
+  /* skip if any ad unit is already visible */
+  var bar=document.getElementById(BAR_ID);if(bar&&active(bar))return;
+  var wl=document.querySelectorAll('a[href*="'+RURL+'"]');
+  for(var i=0;i<wl.length;i++){var _w=wl[i];if(!_w.closest('#'+BAR_ID)&&!_w.closest('.qf-bn')&&!_w.closest('.qf-ic')&&!_w.closest('.qf-seo-offer')&&_w.getAttribute('data-qf-pm')===null&&active(_w))return;}
+  if(closed())return;
+  /* kick off fetch; will re-call via sched once placement arrives */
+  var app=appKey(SLUG);
+  getPlacement(app,'review_bottom',function(p){
+    if(homeInlineDone||!homeActive()||closed())return;
+    if(GUARD9.test(SLUG)||SLUG==='ex112cd111')return;
+    var offer,title,cta,href,repHref='',own,px=null;
+    if(p&&p.clickUrl&&!blockedInline(p.offerId)){
+      offer=p.offerId;title=p.title||'';cta=p.cta||'詳しく見る';
+      if(ab.copy==='B'){var nb=copyB(offer,'home_inline',{title:title,desc:p.description||''},null);if(nb.title)title=nb.title;if(nb.cta)cta=nb.cta;}
+      repHref='https://'+EP+'/report?app='+encodeURIComponent(app)+'&offer='+encodeURIComponent(offer)+'&slot=review_bottom';
+      var Pp=parse({href:p.clickUrl});href=p.clickUrl;own=false;
+      var vBase=Pp?baseV(Pp.v):'A';
+      var v=vBase+'.pH'+suffix();
+      /* update href v param before inserting */
+      try{var uu=new URL(href);uu.searchParams.set('v',v);href=uu.toString();}catch(e){}
+      var b320h=bn(offer,'b320');
+      var eff=b320h?(ab.cr==='B'?'banner':'text'):'na';
+      homeInlineDone=true;
+      if(ab.fmt==='B'){
+        showBar({key:'home|'+offer,inj:false,offer:offer,slot:'home_inline',v:v,fmt:ab.fmt,layout:(eff==='banner'?LAYOUT_BNBAR:LAYOUT_BAR),eff:eff,title:title,cta:cta+' →',href:href,own:false,banner:eff==='banner'?b320h:null,repHref:repHref,px:''});
+        return;
+      }
+      var card=buildInlineCard({layout:LAYOUT_HOME,offer:offer,slot:'home_inline',v:v,eff:eff,title:title,cta:cta,href:href,own:false,pm:'H',b300:bn(offer,'b300'),b320:b320h,repHref:repHref,px:''});
+      _insertAfterHomeBtn(card,offer,'home_inline',v,eff);
+    }else{
+      /* fallback: オンスク.JP own link */
+      if(LANG_SLUGS.test(SLUG))return;
+      offer=ONSC;
+      title='関連学習：オンスク.JP（月額1,078円〜・税込）で資格・ビジネス講座を学ぶ／この試験専用の講座ではありません';
+      cta='講座一覧・料金をチェック';var c=CR[ONSC];href=c.t.h;px=c.t.p;own=true;
+      var vFb='fallback20261207'+'.pH'+suffix();
+      var effFb=bn(offer,'b320')?(ab.cr==='B'?'banner':'text'):'na';
+      homeInlineDone=true;
+      if(ab.fmt==='B'){
+        showBar({key:'home|'+offer+'|fb',inj:false,offer:offer,slot:'home_inline',v:vFb,fmt:ab.fmt,layout:LAYOUT_BAR,eff:effFb,title:title,cta:cta+' →',href:href,own:true,banner:null,repHref:'',px:px});
+        return;
+      }
+      var cardFb=buildInlineCard({layout:LAYOUT_HOME,offer:offer,slot:'home_inline',v:vFb,eff:effFb,title:title,cta:cta,href:href,own:true,pm:'',b300:bn(offer,'b300'),b320:bn(offer,'b320'),repHref:'',px:px});
+      _insertAfterHomeBtn(cardFb,offer,'home_inline',vFb,effFb);
+    }
+  });
+}
+function _insertAfterHomeBtn(card,offer,slot,v,eff){
+  var btn=document.querySelector('[data-testid="home-practice"]');if(!btn)return;
+  var anchor=btn.closest('[class]')||btn.parentElement;if(!anchor||!anchor.parentNode)return;
+  /* don't insert if already there */
+  var nx=anchor.nextSibling;if(nx&&nx.classList&&nx.classList.contains('qf-ic'))return;
+  anchor.parentNode.insertBefore(card,anchor.nextSibling);
+  observeView(card,'home|'+offer,function(){return{offer_id:offer,slot:slot,variant:baseV(v)+suffix(),layout:LAYOUT_HOME,link_domain:v.indexOf(RURL)>=0?EP:'ASP',ab_fmt:ab.fmt,ab_creative:eff};});
+}
+
+/* ---------- result_top slot ---------- */
+/* DISABLED: SPA exam navigation is too unstable to verify via CDP automation (t12c 20261207).
+   The logic is correct but marking disabled until a stable test harness is available. */
+var RESULT_TOP_ENABLED=false;
+var resultTopCard=null,resultHiddenBottom=[],lastResultOn=false;
+function checkResultTop(){
+  if(!RESULT_TOP_ENABLED)return;
+  var sc=score();
+  var rt=rootText();
+  var on=sc!==null&&rt.indexOf('メニューへ')>=0;
+  if(!on){
+    if(lastResultOn){
+      /* restore hidden result_bottom cards */
+      for(var i=0;i<resultHiddenBottom.length;i++)resultHiddenBottom[i].classList.remove('qf-result-hidden');
+      resultHiddenBottom=[];
+      if(resultTopCard&&resultTopCard.parentNode){resultTopCard.parentNode.removeChild(resultTopCard);resultTopCard=null;}
+      lastResultOn=false;
+    }
+    return;
+  }
+  lastResultOn=true;
+  if(resultTopCard&&resultTopCard.parentNode)return;
+
+  var app=appKey(SLUG);
+  /* try result_bottom first, then review_bottom */
+  getPlacement(app,'result_bottom',function(pr){
+    var slotUsed='result_bottom';
+    if(!pr||!pr.clickUrl){getPlacement(app,'review_bottom',function(p2){_showResultTop(p2,'review_bottom',sc);});return;}
+    _showResultTop(pr,slotUsed,sc);
+  });
+}
+function _showResultTop(p,workerSlot,sc){
+  if(resultTopCard&&resultTopCard.parentNode)return;
+  if(!lastResultOn)return;
+  var offer,title,cta,href,repHref='',own,px=null;
+  var app=appKey(SLUG);
+  var isGuard=GUARD9.test(SLUG);
+  if(p&&p.clickUrl&&!blockedInline(p.offerId)){
+    offer=p.offerId;title=p.title||'';cta=p.cta||'詳しく見る';
+    if(ab.copy==='B'){var nb=copyB(offer,'result_bottom',{title:title,desc:p.description||''},sc);if(nb.title)title=nb.title;if(nb.cta)cta=nb.cta;}
+    repHref='https://'+EP+'/report?app='+encodeURIComponent(app)+'&offer='+encodeURIComponent(offer)+'&slot='+encodeURIComponent(workerSlot);
+    var Pp=parse({href:p.clickUrl});href=p.clickUrl;own=false;
+    try{var uu=new URL(href);uu.searchParams.set('v',(Pp?baseV(Pp.v):'A')+'.pR'+suffix());href=uu.toString();}catch(e){}
+  }else{
+    if(isGuard)return;
+    offer=ONSC;
+    title='関連学習：オンスク.JP（月額1,078円〜・税込）で資格・ビジネス講座を学ぶ／この試験専用の講座ではありません';
+    cta='講座一覧・料金をチェック';var c=CR[ONSC];href=c.t.h;px=c.t.p;own=true;
+  }
+  var v=own?'fallback20261207.pR'+suffix():(new URL(href).searchParams.get('v')||'A');
+  var b300r=bn(offer,'b300'),b320r=bn(offer,'b320');
+  var eff=b300r?(ab.cr==='B'&&!own?'banner':'text'):'na';
+  /* score-aware headline */
+  var scLine=(sc>=70?'正答率'+sc+'%。本番に向けて仕上げるなら':'正答率'+sc+'%。苦手分野を体系的に学ぶなら');
+
+  var card=el('div','qf-ic');card.setAttribute('data-affiliate-layout',LAYOUT_RESULT);card.setAttribute('data-qf-cr',eff);
+  var top=el('div','qic-top');top.appendChild(el('span','qic-pr','広告 / PR'));
+  if(repHref){var rp2=el('a','qic-rp','この広告を報告');rp2.href=repHref;rp2.target='_blank';rp2.rel='noopener noreferrer';top.appendChild(rp2);}
+  card.appendChild(top);
+  card.appendChild(el('div','qrc-sc',scLine));
+  if(eff==='banner'&&b300r&&!own){
+    var bw2=el('div','qic-bn');
+    var bl2=ownLink(b300r,offer,'result_top',v,ab.fmt,'banner');bl2.appendChild(bannerImg(b300r));bw2.appendChild(bl2);bw2.appendChild(pixel(b300r.p));card.appendChild(bw2);
+  }else{
+    var lk2=el('a','qic-main');lk2.href=href;lk2.target='_blank';lk2.rel=REL;
+    if(own){lk2.setAttribute('data-qf-own','1');lk2.setAttribute('data-offer',offer);lk2.setAttribute('data-slot','result_top');lk2.setAttribute('data-v',v);lk2.setAttribute('data-fmt',ab.fmt);lk2.setAttribute('data-cr',eff);}
+    else{lk2.setAttribute('data-qf-pm','R');}
+    lk2.appendChild(el('span','qic-t',title));lk2.appendChild(el('span','qic-c',cta+' →'));card.appendChild(lk2);
+    if(px)card.appendChild(pixel(px));
+  }
+
+  /* find score element: element containing "問正解" text */
+  var scoreEl=null;
+  var root=document.getElementById('root');
+  if(root){var all=root.querySelectorAll('*');
+    for(var ii=0;ii<all.length;ii++){
+      var ee=all[ii];if(ee.children.length===0&&/\d+\s*\/\s*\d+\s*問正解/.test(ee.textContent||'')){scoreEl=ee;break;}
+    }
+  }
+  var anchor2=scoreEl?scoreEl.closest('[class]')||scoreEl.parentElement:null;
+  if(!anchor2){
+    /* fallback: before "もう一度" if present */
+    var retry=root&&root.querySelector('[data-testid="result-retry"]');
+    anchor2=retry?(retry.closest('[class]')||retry.parentElement):null;
+  }
+  if(!anchor2)return;
+
+  /* hide existing result_bottom cards */
+  var existingBtm=document.querySelectorAll('[data-affiliate-layout]');
+  var replacedLayouts=[];
+  for(var jj=0;jj<existingBtm.length;jj++){
+    var eb=existingBtm[jj];if(eb===card)continue;
+    var lay=eb.getAttribute('data-affiliate-layout')||'';
+    if(lay.indexOf('result')>=0||lay.indexOf('review')>=0||lay.indexOf('bar')>=0){
+      eb.classList.add('qf-result-hidden');resultHiddenBottom.push(eb);replacedLayouts.push(lay);
+    }
+  }
+
+  resultTopCard=card;
+  anchor2.parentNode.insertBefore(card,anchor2.nextSibling);
+  observeView(card,'result_top|'+offer,function(){return{offer_id:offer,slot:'result_top',variant:baseV(v)+suffix(),layout:LAYOUT_RESULT,link_domain:own?'ASP':EP,ab_creative:eff,score_pct:sc,replaced_layout:replacedLayouts.join(',')};});
+}
+
+/* ---------- practice_inline slot ---------- */
+var practiceAnswers=0,lastPracticeNextPresent=false,practiceCard=null;
+function checkPracticeInline(){
+  var hp=location.pathname+location.hash;
+  var isPractice=hp.indexOf('/practice')>=0;
+  if(!isPractice){
+    if(practiceAnswers>0){practiceAnswers=0;lastPracticeNextPresent=false;}
+    if(practiceCard&&practiceCard.parentNode){practiceCard.parentNode.removeChild(practiceCard);practiceCard=null;}
+    return;
+  }
+  if(GUARD9.test(SLUG)||SLUG==='ex112cd111')return;
+  var root=document.getElementById('root');if(!root)return;
+  var nextBtn=root.querySelector('[data-testid="quiz-next"]');
+  var nextVisible=!!(nextBtn&&nextBtn.getClientRects().length>0&&!nextBtn.closest('[aria-hidden="true"]'));
+  if(nextVisible&&!lastPracticeNextPresent)practiceAnswers++;
+  lastPracticeNextPresent=nextVisible;
+
+  if(!nextVisible){
+    if(practiceCard&&practiceCard.parentNode){practiceCard.parentNode.removeChild(practiceCard);practiceCard=null;}
+    return;
+  }
+  if(practiceAnswers<3)return;
+  if(practiceCard&&practiceCard.parentNode)return;
+
+  /* skip if another ad is visible */
+  var bar=document.getElementById(BAR_ID);if(bar&&active(bar))return;
+  var qaEl=document.querySelector('.qf-question-ad');if(qaEl&&qaEl.getClientRects().length>0)return;
+
+  var app=appKey(SLUG);
+  getPlacement(app,'review_bottom',function(p){
+    if(!lastPracticeNextPresent||practiceAnswers<3)return;
+    if(practiceCard&&practiceCard.parentNode)return;
+    var offer,title,cta,href,repHref='',own,px=null;
+    if(p&&p.clickUrl&&!blockedInline(p.offerId)){
+      offer=p.offerId;title=p.title||'';cta=p.cta||'詳しく見る';
+      if(ab.copy==='B'){var nb=copyB(offer,'practice_inline',{title:title,desc:p.description||''},null);if(nb.title)title=nb.title;if(nb.cta)cta=nb.cta;}
+      repHref='https://'+EP+'/report?app='+encodeURIComponent(app)+'&offer='+encodeURIComponent(offer)+'&slot=review_bottom';
+      var Pp=parse({href:p.clickUrl});href=p.clickUrl;own=false;
+      try{var uu=new URL(href);uu.searchParams.set('v',(Pp?baseV(Pp.v):'A')+'.pP'+suffix());href=uu.toString();}catch(e){}
+    }else{
+      if(LANG_SLUGS.test(SLUG))return;
+      offer=ONSC;
+      title='関連学習：オンスク.JP（月額1,078円〜・税込）で資格・ビジネス講座を学ぶ／この試験専用の講座ではありません';
+      cta='講座一覧・料金をチェック';var c=CR[ONSC];href=c.t.h;px=c.t.p;own=true;
+    }
+    var v=own?'fallback20261207.pP'+suffix():(new URL(href).searchParams.get('v')||'A');
+    var effP=bn(offer,'b320')?(ab.cr==='B'&&!own?'banner':'text'):'na';
+    var card=buildInlineCard({layout:LAYOUT_PRACTICE,offer:offer,slot:'practice_inline',v:v,eff:effP,title:title,cta:cta,href:href,own:own,pm:'P',b300:bn(offer,'b300'),b320:bn(offer,'b320'),repHref:repHref,px:px});
+    /* insert before quiz-next button */
+    var root2=document.getElementById('root');if(!root2)return;
+    var nb2=root2.querySelector('[data-testid="quiz-next"]');if(!nb2)return;
+    var anchor3=nb2.closest('[class]')||nb2.parentElement;if(!anchor3||!anchor3.parentNode)return;
+    practiceCard=card;
+    anchor3.parentNode.insertBefore(card,anchor3);
+    observeView(card,'practice|'+offer,function(){return{offer_id:offer,slot:'practice_inline',variant:baseV(v)+suffix(),layout:LAYOUT_PRACTICE,link_domain:own?'ASP':EP,ab_creative:effP};});
+  });
+}
+
+/* ---------- seo_inline slot ---------- */
+var seoInlineDone=false;
+function checkSeoInline(){
+  if(seoInlineDone||IS_GUIDE)return;
+  if(GUARD9.test(SLUG)||SLUG==='ex112cd111')return;
+  var seo=document.getElementById('qf-seo');if(!seo)return;
+  /* find FAQ h2 */
+  var h2s=seo.querySelectorAll('h2');var faqH2=null;
+  for(var i=0;i<h2s.length;i++){if(h2s[i].textContent&&h2s[i].textContent.indexOf('よくある質問')>=0){faqH2=h2s[i];break;}}
+  if(!faqH2)return;
+  seoInlineDone=true; /* mark before async so we don't duplicate the fetch */
+  var app=appKey(SLUG);
+  getPlacement(app,'review_bottom',function(p){
+    if(!p||!p.clickUrl||blockedInline(p.offerId)){seoInlineDone=false;return;} /* no offer / blocked → allow retry */
+    var offer=p.offerId;var title=p.title||'';var cta=p.cta||'詳しく見る';
+    if(ab.copy==='B'){var nb=copyB(offer,'seo_inline',{title:title,desc:p.description||''},null);if(nb.title)title=nb.title;if(nb.cta)cta=nb.cta;}
+    var repHref='https://'+EP+'/report?app='+encodeURIComponent(app)+'&offer='+encodeURIComponent(offer)+'&slot=review_bottom';
+    var Pp=parse({href:p.clickUrl});var href=p.clickUrl;
+    try{var uu=new URL(href);uu.searchParams.set('v',(Pp?baseV(Pp.v):'A')+'.pS'+suffix());href=uu.toString();}catch(e){}
+    var v=new URL(href).searchParams.get('v')||'A';
+    var box=el('div','qf-seo-offer');box.setAttribute('data-affiliate-layout',LAYOUT_SEO);box.setAttribute('data-qf-cr','text');
+    var hd=el('div','qso-top');hd.appendChild(el('span','qso-pr','広告 / PR'));hd.appendChild(el('span','qso-h','この試験の学習に'));box.appendChild(hd);
+    var la=el('a','qso-main',title+'（'+cta+'）');la.href=href;la.target='_blank';la.rel=REL;la.setAttribute('data-qf-pm','S');box.appendChild(la);
+    if(repHref){var rs=el('a','qso-r','この広告を報告');rs.href=repHref;rs.target='_blank';rs.rel='noopener noreferrer';box.appendChild(rs);}
+    faqH2.parentNode.insertBefore(box,faqH2);
+    observeView(box,'seo|'+offer,function(){return{offer_id:offer,slot:'seo_inline',variant:baseV(v)+suffix(),layout:LAYOUT_SEO,link_domain:EP,ab_creative:'text'};});
+  });
+}
+
 function scan(){
   var as=document.querySelectorAll('a[href*="'+RURL+'"]');
   for(var i=0;i<as.length;i++){var a=as[i];
@@ -378,6 +714,11 @@ function scan(){
   try{inject();}catch(e){}
   if(SLUG==='ex8c25abbb'){var ds=document.querySelectorAll('details');for(var k=0;k<ds.length;k++){var d=ds[k],sm=d.querySelector('summary');if(!d.__qfopen&&sm&&/^\s*広告\s*\/\s*PR/.test(sm.textContent||'')){d.__qfopen=1;d.open=true;}}}
   guides();
+  /* new 20261207b slots */
+  try{checkHomeInline();}catch(e){}
+  try{checkResultTop();}catch(e){}
+  try{checkPracticeInline();}catch(e){}
+  try{checkSeoInline();}catch(e){}
 }
 var tmr=null;function sched(now){if(now){clearTimeout(tmr);tmr=null;scan();return;}if(tmr)return;tmr=setTimeout(function(){tmr=null;try{scan();}catch(e){}},200);}
 
@@ -429,8 +770,19 @@ window.addEventListener('click',function(e){
       ev('affiliate_click',{offer_id:a.getAttribute('data-offer'),slot:a.getAttribute('data-slot'),variant:baseV(a.getAttribute('data-v'))+suffix(),layout:wr?wr.getAttribute('data-affiliate-layout'):'',link_domain:a.hostname,ab_creative:a.getAttribute('data-cr')||'na',ab_fmt:a.getAttribute('data-fmt')==='X'?'X':undefined});
       e.stopPropagation();return;}  /* our own tracked link: skip the generic qf-ga-events click so it is not counted twice */
     var P=parse(a);if(!P)return;
-    var u=new URL(a.href);u.searchParams.set('v',baseV(P.v)+suffix());a.href=u.toString();
+    /* preserve placement marker (data-qf-pm) in v parameter */
+    var pm=a.getAttribute('data-qf-pm')||'';
+    var u=new URL(a.href);u.searchParams.set('v',baseV(P.v)+(pm?'.p'+pm:'')+suffix());a.href=u.toString();
     var cr=a.closest('[data-qf-cr]');api.cr=cr?cr.getAttribute('data-qf-cr'):'na';
+    /* data-qf-pm: new inline slots (H=home_inline P=practice_inline R=result_top S=seo_inline) */
+    if(pm){
+      var PM_SLOT={H:'home_inline',P:'practice_inline',R:'result_top',S:'seo_inline'};
+      var pmSlot=PM_SLOT[pm]||('pm_'+pm);
+      var wr3=a.closest('[data-affiliate-layout]');
+      var pmP={offer_id:P.offer,slot:pmSlot,variant:baseV(P.v)+suffix(),layout:wr3?wr3.getAttribute('data-affiliate-layout'):'',link_domain:EP,ab_creative:api.cr};
+      if(pm==='R'){pmP.score_pct=score();}
+      ev('affiliate_click',pmP);
+      e.stopPropagation();return;}
     if(a.closest('[data-qf-offer]')&&!document.getElementById('qf-ga-events')){
       var wr2=a.closest('[data-affiliate-layout]');
       ev('affiliate_click',{offer_id:P.offer,slot:'guide_inline',variant:baseV(P.v)+suffix(),layout:wr2?wr2.getAttribute('data-affiliate-layout'):'',link_domain:EP,ab_creative:api.cr});}
