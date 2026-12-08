@@ -1,4 +1,4 @@
-/*! qf-offers.js 20261208a — affiliate A/B tests (copy x format x creative) + affiliate_impression for quizfactoryapp.github.io
+/*! qf-offers.js 20261208b — affiliate A/B tests (copy x format x creative) + affiliate_impression for quizfactoryapp.github.io
  *  Standalone on purpose: survives Expo re-exports as long as index.html keeps the <script src="/shared/qf-offers.js"> tag.
  *  - Sticky assignment (localStorage "qf_ab2"): copy A/B (A = existing text, B = benefit/score text),
  *    fmt A/B (A = existing in-flow card, B = compact bar pinned above the tab bar; on /guide/ pages: A = bottom, B = top),
@@ -8,12 +8,15 @@
  *  - Banner/own links use the ASP's official code unchanged (href, img, 1x1 pixel), rel contains nofollow, PR label kept on every variant.
  *  - Home slots that the app does not render (ex112cd111, ex269bbf05) get a pinned bar from here (layout qf_bar_inject_20261205).
  *  - New slots 20261207b: home_inline (home_card A / bar B), practice_inline (3+ answers), seo_inline (#qf-seo FAQ). result_top disabled (RESULT_TOP_ENABLED=false): SPA exam nav unverifiable via CDP.
+ *  - 20261208b: afb.1794 みんなの生命保険アドバイザー (free life-insurance consultation) as 2nd offer on FP pages fp2/fp3 only: seo_mid (#qf-seo, before 出題分野) + result_top 50/50 (ab.of).
+ *    Not on 生保/損保 pages (insurance staff excluded by the program). Mobile/narrow = text link 58274; desktop + ab_creative B = 468x60 banner 132388.
  *  - Test mode: ?qf_ab=BAB (copy,fmt,creative; creative B|T, default T) forces an arm and sends NO analytics events. ?qf_ab=off disables everything. */
 (function(){
 if(window.__qfOffers)return;
 try{
 var EP='openclaw-affiliate.twoapplesaas.workers.dev',RURL=EP+'/r/',VER='20261205a',BAR_ID='qf-offer-bar';
 var LAYOUT_BAR='qf_bar_20261205',LAYOUT_GUIDE='qf_guide_card_20261205',LAYOUT_BN='qf_banner_card_20261205',LAYOUT_BNBAR='qf_banner_bar_20261205',LAYOUT_INJ='qf_bar_inject_20261205',LAYOUT_BNGUIDE='qf_banner_guide_20261205';
+var LAYOUT_LIFE_SEO='qf_life_seo_20261208',LAYOUT_LIFE_RESULT='qf_life_result_20261208';
 var LAYOUT_HOME='qf_home_card_20261207',LAYOUT_RESULT='qf_result_card_20261207',LAYOUT_PRACTICE='qf_practice_card_20261207',LAYOUT_SEO='qf_seo_link_20261207';
 var q=(location.search.match(/[?&]qf_ab=([^&]*)/)||[])[1];
 if(q==='off')return;
@@ -83,7 +86,10 @@ var CR={
   t:{h:'https://t.afi-b.com/visit.php?a=P11023w-c370232e&p=l983656w',p:'https://t.afi-b.com/lead/P11023w/l983656w/c370232e'}},
 'moshimo.1438':{
   b468:{h:'//af.moshimo.com/af/c/click?a_id=5960631&p_id=1438&pc_id=2516&pl_id=21588',i:'//image.moshimo.com/af-img/0718/000000021588.jpg',p:'//i.moshimo.com/af/i/impression?a_id=5960631&p_id=1438&pc_id=2516&pl_id=21588',w:468,ht:60,alt:'',moshimo:true},
-  b234:{h:'//af.moshimo.com/af/c/click?a_id=5960631&p_id=1438&pc_id=2516&pl_id=21590',i:'//image.moshimo.com/af-img/0718/000000021590.jpg',p:'//i.moshimo.com/af/i/impression?a_id=5960631&p_id=1438&pc_id=2516&pl_id=21590',w:234,ht:60,alt:'',moshimo:true}}
+  b234:{h:'//af.moshimo.com/af/c/click?a_id=5960631&p_id=1438&pc_id=2516&pl_id=21590',i:'//image.moshimo.com/af-img/0718/000000021590.jpg',p:'//i.moshimo.com/af/i/impression?a_id=5960631&p_id=1438&pc_id=2516&pl_id=21590',w:234,ht:60,alt:'',moshimo:true}},
+'afb.1794':{ /* みんなの生命保険アドバイザー: text 58274, 468x60 banner 132388 (no 300x250 / 320x50) */
+  b468:{h:'https://t.afi-b.com/visit.php?a=H17944-H132388i&p=l983656w',i:'https://www.afi-b.com/upload_image/1794-1310752981-3.jpg',p:'https://t.afi-b.com/lead/H17944/l983656w/H132388i',w:468,ht:60,alt:'生命保険 相談'},
+  t:{h:'https://t.afi-b.com/visit.php?a=H17944-x58274Q&p=l983656w',p:'https://t.afi-b.com/lead/H17944/l983656w/x58274Q'}}
 };
 function bn(offer,size){var c=CR[offer];return c&&c[size]?c[size]:null}
 
@@ -259,7 +265,11 @@ s.textContent='#'+BAR_ID+'{position:absolute;left:0;right:0;z-index:5;box-sizing
 '.qf-seo-offer .qso-h{font-size:13px;font-weight:600;color:#374151}'+
 '.qf-seo-offer a.qso-main{display:block;color:#2563eb;font-weight:600;line-height:1.6;margin-bottom:4px}'+
 '.qf-seo-offer a.qso-r{font-size:11px;color:#9ca3af;text-decoration:underline}'+
-'.qf-result-hidden{display:none!important}';
+'.qf-result-hidden{display:none!important}'+
+'.qf-life .qfl-intro{font-size:13px;font-weight:700;line-height:1.5;color:#1E293B;margin:6px 0 2px}'+
+'.qf-life a.qfl-t{display:block;color:#2563EB;font-weight:600;line-height:1.6;text-decoration:underline;margin:4px 0 2px}'+
+'.qf-life .qfl-bn{display:flex;justify-content:center;margin:8px 0 2px}.qf-life .qfl-bn a{display:block;max-width:468px;width:100%}'+
+'.qf-seo-offer.qf-life{padding:12px 16px}.qf-ic.qf-life .qic-top{padding-bottom:0}.qf-ic.qf-life{padding-bottom:10px}.qf-ic.qf-life .qfl-intro,.qf-ic.qf-life a.qfl-t,.qf-ic.qf-life .qfl-bn{margin-left:12px;margin-right:12px}';
 (document.head||document.documentElement).appendChild(s);}
 
 /* ---------- impression (>=50% visible for 1s, once) ---------- */
@@ -563,6 +573,7 @@ function checkResultTop(){
       for(var i=0;i<resultHiddenBottom.length;i++)resultHiddenBottom[i].classList.remove('qf-result-hidden');
       resultHiddenBottom=[];
       if(resultTopCard&&resultTopCard.parentNode){resultTopCard.parentNode.removeChild(resultTopCard);resultTopCard=null;}
+      if(lifeResultBox&&lifeResultBox.parentNode){lifeResultBox.parentNode.removeChild(lifeResultBox);}lifeResultBox=null;
       lastResultOn=false;
     }
     return;
@@ -648,6 +659,7 @@ function _showResultTop(p,workerSlot,sc){
   resultTopCard=card;
   anchor2.parentNode.insertBefore(card,anchor2.nextSibling);
   observeView(card,'result_top|'+offer,function(){return{offer_id:offer,slot:'result_top',variant:baseV(v)+suffix(),layout:LAYOUT_RESULT,link_domain:own?'ASP':EP,ab_creative:eff,score_pct:sc,replaced_layout:replacedLayouts.join(',')};});
+  try{lifeResult(card);}catch(e){}
 }
 
 /* ---------- practice_inline slot ---------- */
@@ -739,6 +751,56 @@ function checkSeoInline(){
   });
 }
 
+/* ---------- afb.1794 みんなの生命保険アドバイザー on FP pages (20261208b) ---------- */
+var LIFE='afb.1794',FP_LIFE=/^(fp2|fp3)$/;
+var LIFE_INTRO='FPに生命保険の加入・見直しを無料で相談できるサービス（みんなの生命保険アドバイザー）';
+var LIFE_TEXT='生命保険の加入や見直し相談をファイナンシャルプランナーが全国無料で診断！'; /* official text of link 58274 */
+var lifeSeoDone=false;
+function lifeEff(){var c=CR[LIFE];return (c&&c.b468&&innerWidth>=520&&ab.cr==='B')?'banner':'text';}
+function lifeBody(box,slot,v){
+  var c=CR[LIFE],eff=lifeEff();box.setAttribute('data-qf-cr',eff);
+  box.appendChild(el('div','qfl-intro',LIFE_INTRO));
+  if(eff==='banner'){
+    var bw=el('div','qfl-bn');var bl=ownLink(c.b468,LIFE,slot,v,ab.fmt,'banner');var bi=bannerImg(c.b468);
+    bi.addEventListener('error',function(){ /* banner failed: fall back to the official text link */
+      if(!bw.parentNode)return;var fb=ownLink(c.t,LIFE,slot,v,ab.fmt,'text');fb.className='qfl-t';fb.textContent=LIFE_TEXT;
+      bw.parentNode.replaceChild(fb,bw);box.setAttribute('data-qf-cr','text');});
+    bl.appendChild(bi);bw.appendChild(bl);bw.appendChild(pixel(c.b468.p));box.appendChild(bw);
+  }else{
+    var a=ownLink(c.t,LIFE,slot,v,ab.fmt,'text','');a.className='qfl-t';a.textContent=LIFE_TEXT;box.appendChild(a);box.appendChild(pixel(c.t.p));
+  }
+  return eff;
+}
+function checkLifeSeo(){
+  if(lifeSeoDone||IS_GUIDE||!FP_LIFE.test(SLUG))return;
+  var seo=document.getElementById('qf-seo');if(!seo)return;
+  var h2s=seo.querySelectorAll('h2'),anchor=null;
+  for(var i=0;i<h2s.length;i++){if((h2s[i].textContent||'').indexOf('出題分野')>=0){anchor=h2s[i];break;}}
+  if(!anchor||!anchor.parentNode)return;
+  if(seo.querySelector('.qf-life')){lifeSeoDone=true;return;}
+  lifeSeoDone=true;
+  var v='life20261208';
+  var box=el('div','qf-seo-offer qf-life');box.setAttribute('data-affiliate-layout',LAYOUT_LIFE_SEO);
+  var hd=el('div','qso-top');hd.appendChild(el('span','qso-pr','広告 / PR'));box.appendChild(hd);
+  var eff=lifeBody(box,SEO_MID,v);
+  anchor.parentNode.insertBefore(box,anchor);
+  observeView(box,'life|seo_mid|'+LIFE,function(){return{offer_id:LIFE,slot:SEO_MID,variant:v+suffix(),layout:LAYOUT_LIFE_SEO,link_domain:'t.afi-b.com',ab_creative:box.getAttribute('data-qf-cr')||eff};});
+}
+var SEO_MID='seo_mid',lifeResultBox=null;
+function lifeResult(card){
+  if(IS_GUIDE||!FP_LIFE.test(SLUG)||ab.of!=='B')return;
+  if(!card||!card.parentNode||card.__qflife)return;
+  if(lifeResultBox&&lifeResultBox.parentNode)return;
+  card.__qflife=1;
+  var v='life20261208';
+  var box=el('div','qf-ic qf-life');box.setAttribute('data-affiliate-layout',LAYOUT_LIFE_RESULT);
+  var top=el('div','qic-top');top.appendChild(el('span','qic-pr','広告 / PR'));box.appendChild(top);
+  var eff=lifeBody(box,'result_top',v);
+  card.parentNode.insertBefore(box,card.nextSibling);lifeResultBox=box;
+  card.classList.add('qf-result-hidden');resultHiddenBottom.push(card);
+  observeView(box,'life|result_top|'+LIFE,function(){return{offer_id:LIFE,slot:'result_top',variant:v+suffix(),layout:LAYOUT_LIFE_RESULT,link_domain:'t.afi-b.com',ab_creative:box.getAttribute('data-qf-cr')||eff,score_pct:score()};});
+}
+
 function scan(){
   var as=document.querySelectorAll('a[href*="'+RURL+'"]');
   for(var i=0;i<as.length;i++){var a=as[i];
@@ -755,6 +817,7 @@ function scan(){
   try{checkResultTop();}catch(e){}
   try{checkPracticeInline();}catch(e){}
   try{checkSeoInline();}catch(e){}
+  try{checkLifeSeo();}catch(e){}
 }
 var tmr=null;function sched(now){if(now){clearTimeout(tmr);tmr=null;scan();return;}if(tmr)return;tmr=setTimeout(function(){tmr=null;try{scan();}catch(e){}},200);}
 
