@@ -1,4 +1,4 @@
-/*! qf-offers.js 20261207c — affiliate A/B tests (copy x format x creative) + affiliate_impression for quizfactoryapp.github.io
+/*! qf-offers.js 20261208a — affiliate A/B tests (copy x format x creative) + affiliate_impression for quizfactoryapp.github.io
  *  Standalone on purpose: survives Expo re-exports as long as index.html keeps the <script src="/shared/qf-offers.js"> tag.
  *  - Sticky assignment (localStorage "qf_ab2"): copy A/B (A = existing text, B = benefit/score text),
  *    fmt A/B (A = existing in-flow card, B = compact bar pinned above the tab bar; on /guide/ pages: A = bottom, B = top),
@@ -548,9 +548,8 @@ function _insertAfterHomeBtn(card,offer,slot,v,eff){
 }
 
 /* ---------- result_top slot ---------- */
-/* DISABLED: SPA exam navigation is too unstable to verify via CDP automation (t12c 20261207).
-   The logic is correct but marking disabled until a stable test harness is available. */
-var RESULT_TOP_ENABLED=false;
+/* ENABLED 20261208a: verified by real play-through (daily challenge -> score screen) on nikkei, boki2, exfb579fb0, ex107b4f14 (mobile+desktop); REVIEWED_INLINE pages (qc3, zeirishi, ex112cd111, ...) stay excluded. */
+var RESULT_TOP_ENABLED=true;
 var resultTopCard=null,resultHiddenBottom=[],lastResultOn=false;
 function checkResultTop(){
   if(REVIEWED_INLINE.test(SLUG))return;
