@@ -1,4 +1,4 @@
-/*! qf-offers.js 20261208b — affiliate A/B tests (copy x format x creative) + affiliate_impression for quizfactoryapp.github.io
+/*! qf-offers.js 20261209a — affiliate A/B tests (copy x format x creative) + affiliate_impression for quizfactoryapp.github.io
  *  Standalone on purpose: survives Expo re-exports as long as index.html keeps the <script src="/shared/qf-offers.js"> tag.
  *  - Sticky assignment (localStorage "qf_ab2"): copy A/B (A = existing text, B = benefit/score text),
  *    fmt A/B (A = existing in-flow card, B = compact bar pinned above the tab bar; on /guide/ pages: A = bottom, B = top),
@@ -10,6 +10,7 @@
  *  - New slots 20261207b: home_inline (home_card A / bar B), practice_inline (3+ answers), seo_inline (#qf-seo FAQ). result_top disabled (RESULT_TOP_ENABLED=false): SPA exam nav unverifiable via CDP.
  *  - 20261208b: afb.1794 みんなの生命保険アドバイザー (free life-insurance consultation) as 2nd offer on FP pages fp2/fp3 only: seo_mid (#qf-seo, before 出題分野) + result_top 50/50 (ab.of).
  *    Not on 生保/損保 pages (insurance staff excluded by the program). Mobile/narrow = text link 58274; desktop + ab_creative B = 468x60 banner 132388.
+ *  - 20261209a: result screen dedupe — result_top now also hides the other same-offer result cards (existing_card/course_card/core_context/home_compact/banner card), previously only layouts containing result|review|bar were hidden, so the same offer showed twice.
  *  - Test mode: ?qf_ab=BAB (copy,fmt,creative; creative B|T, default T) forces an arm and sends NO analytics events. ?qf_ab=off disables everything. */
 (function(){
 if(window.__qfOffers)return;
@@ -651,7 +652,7 @@ function _showResultTop(p,workerSlot,sc){
   for(var jj=0;jj<existingBtm.length;jj++){
     var eb=existingBtm[jj];if(eb===card)continue;
     var lay=eb.getAttribute('data-affiliate-layout')||'';
-    if(lay.indexOf('result')>=0||lay.indexOf('review')>=0||lay.indexOf('bar')>=0){
+    if(lay.indexOf('result')>=0||lay.indexOf('review')>=0||lay.indexOf('bar')>=0||/^(existing_card|course_card|core_context|home_compact|qf_home_card|qf_banner_card|qf_practice_card)/.test(lay)){
       eb.classList.add('qf-result-hidden');resultHiddenBottom.push(eb);replacedLayouts.push(lay);
     }
   }
