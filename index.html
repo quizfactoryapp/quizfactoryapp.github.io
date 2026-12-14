@@ -354,9 +354,9 @@
         });
       }
       // Toggle to true to restore App Store / Google Play links (reversible).
-      const SHOW_STORE_LINKS = false;
+      const SHOW_STORE_LINKS = true;
       function cardHtml(d, catLabel) {
-        const iosBtn = (SHOW_STORE_LINKS && d.ios) ? `<a class="store-btn ios" href="https://apps.apple.com/app/id${d.ios}" aria-label="${d.exam} App Store">App Store</a>` : "";
+        const iosBtn = (SHOW_STORE_LINKS && d.ios) ? `<a class="store-btn ios" href="https://apps.apple.com/jp/app/id${d.ios}" aria-label="${d.exam} App Store">App Store</a>` : "";
         const gpBtn = SHOW_STORE_LINKS ? `<a class="store-btn gp" href="https://play.google.com/store/apps/details?id=${d.gp}" aria-label="${d.exam} Google Play">Google Play</a>` : "";
         return `
           <div class="card">
