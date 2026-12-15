@@ -14,8 +14,24 @@ Base URL: https://quizfactoryapp.github.io/
 ## サイト
 
 - [トップ・資格一覧](https://quizfactoryapp.github.io/): 全資格の問題集の一覧と検索
+- [分野別の資格一覧](https://quizfactoryapp.github.io/category/): IT・簿記・金融・不動産・医療など分野ごとの問題集一覧
 - [試験ガイド一覧](https://quizfactoryapp.github.io/guide/): 試験の日程・受験料・勉強法の解説（出典付き）
 - [プライバシーポリシー](https://quizfactoryapp.github.io/policy/)
+
+## 分野別の一覧
+
+- [IT・情報の資格試験 問題集一覧](https://quizfactoryapp.github.io/category/it/): 20資格
+- [簿記・会計・税務の資格試験 問題集一覧](https://quizfactoryapp.github.io/category/accounting/): 18資格
+- [金融・保険の資格試験 問題集一覧](https://quizfactoryapp.github.io/category/finance/): 13資格
+- [不動産の資格試験 問題集一覧](https://quizfactoryapp.github.io/category/realestate/): 8資格
+- [建築・土木・設備の資格試験 問題集一覧](https://quizfactoryapp.github.io/category/construction/): 13資格
+- [電気・通信・エネルギーの資格試験 問題集一覧](https://quizfactoryapp.github.io/category/electric/): 9資格
+- [危険物・安全衛生・環境の資格試験 問題集一覧](https://quizfactoryapp.github.io/category/safety/): 20資格
+- [法律・ビジネスの資格試験 問題集一覧](https://quizfactoryapp.github.io/category/law/): 33資格
+- [医療・福祉・介護の資格試験 問題集一覧](https://quizfactoryapp.github.io/category/medical/): 15資格
+- [語学・教養の資格試験 問題集一覧](https://quizfactoryapp.github.io/category/language/): 15資格
+- [運転・乗り物の資格試験 問題集一覧](https://quizfactoryapp.github.io/category/vehicle/): 10資格
+- [生活・趣味・その他の資格試験 問題集一覧](https://quizfactoryapp.github.io/category/other/): 13資格
 
 ## 試験ガイド
 
