@@ -221,8 +221,7 @@ var INJ={
   ofCopyB:{title:'オンライン英会話のネイティブキャンプ 7日間無料体験',cta:'7日間無料で試す'}},
  eiken3:{ofA:'afb.15577',ofB:'afb.11023',vkey:'inject20261207',
   ofCopyA:{title:'英検対策に学研のオンライン英会話Kimini（無料体験・クレジットカード登録が必要）',cta:'無料体験に申し込む'},
-  ofCopyB:{title:'オンライン英会話のネイティブキャンプ 7日間無料体験',cta:'7日間無料で試す'}},
- ex95bb0408:{offer:'moshimo.1438',moshimo:true,vkey:'inject20261207',A:{},B:{}}
+  ofCopyB:{title:'オンライン英会話のネイティブキャンプ 7日間無料体験',cta:'7日間無料で試す'}}
 };
 var GUIDE_INJ={'smart-qc':{offer:SMART,slot:'review_bottom',
   A:{title:'QC検定3級を動画で学ぶ（SMART合格講座）',desc:'全日本情報学習振興協会のQC検定3級対策講座です。講座内容と料金は公式ページで確認できます。',cta:'講座内容・料金を確認'},
