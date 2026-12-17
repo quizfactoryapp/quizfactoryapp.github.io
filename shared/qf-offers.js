@@ -11,6 +11,7 @@
  *  - 20261208b: afb.1794 みんなの生命保険アドバイザー (free life-insurance consultation) as 2nd offer on FP pages fp2/fp3 only: seo_mid (#qf-seo, before 出題分野) + result_top 50/50 (ab.of).
  *    Not on 生保/損保 pages (insurance staff excluded by the program). Mobile/narrow = text link 58274; desktop + ab_creative B = 468x60 banner 132388.
  *  - 20261209a: result screen dedupe — result_top now also hides the other same-offer result cards (existing_card/course_card/core_context/home_compact/banner card), previously only layouts containing result|review|bar were hidden, so the same offer showed twice.
+ *  - 20261217a: ex112cd111 (sonpo ippan) restored: pinned review_bottom bar (afb.11647 Creal FP, labelled as a different qualification) on home/practice/review/stats + result_top card. nikkei/exfb579fb0/ex3b6a89b6: exam-context copy (still labelled as not exam-specific) and duplicate home card hidden when home_inline / pinned bar shows.
  *  - Test mode: ?qf_ab=BAB (copy,fmt,creative; creative B|T, default T) forces an arm and sends NO analytics events. ?qf_ab=off disables everything. */
 (function(){
 if(window.__qfOffers)return;
@@ -418,8 +419,7 @@ function process(a){
 }
 function homeActive(){var h=document.querySelector('[data-testid="home-practice"]');return !!(h&&h.getClientRects().length>0&&!h.closest('[aria-hidden="true"]'));}
 function inject(){
-  /* Sonpo FP is an optional result-page offer; never inject it on home. */
-  if(SLUG==='ex112cd111')return;
+  /* 20261217a: ex112cd111 restored as pinned review_bottom bar on app screens (home/practice/review/stats), hidden on the result screen where result_top shows. */
   /* Keep reviewed exam pages on their selected/optional/suppressed route until offer-specific review. */
   if(/^(zeirishi|boki1|ex634dee0f|ex9d2b89fc|toeic|eiken|eiken2|eiken3|ex95bb0408|nikkei|boki2)$/.test(SLUG))return;
   var cfg=INJ[SLUG];if(!cfg||IS_GUIDE)return;
@@ -427,6 +427,7 @@ function inject(){
   var slotActive=false,as=document.querySelectorAll('a[href*="'+RURL+'"]');
   for(var i=0;i<as.length;i++){var _a=as[i];if(!_a.closest('#'+BAR_ID)&&!_a.closest('.qf-bn')&&!_a.closest('.qf-ic')&&!_a.closest('.qf-seo-offer')&&_a.getAttribute('data-qf-pm')===null&&active(_a))slotActive=true;}
   var want=homeActive()&&!slotActive&&!closed();
+  if(SLUG==='ex112cd111'){var onRes=score()!==null&&rootText().indexOf('メニューへ')>=0;want=!!document.querySelector('a[href="/ex112cd111/practice"]')&&!onRes&&!closed();}
   if(!want){if(bar&&bar.__inj)removeBar();return;}
   var vkey=cfg.vkey||'inject20261205';
   /* moshimo banner-only offer */
@@ -479,6 +480,49 @@ function buildInlineCard(o){
     if(o.px)card.appendChild(pixel(o.px));
   }
   return card;
+}
+
+/* ---------- 20261217a: exam-context copy for scoped offers + home duplicate removal ---------- */
+var SCOPED_COPY={
+ nikkei:{m:'関連学習：ビジネス教養',t:'日経TESTで問われる財務・経済の基礎固めに。オンスク.JPの動画講座（日経TEST専用ではありません）',c:'講座一覧・料金を確認'},
+ exfb579fb0:{m:'関連学習：保険・お金',t:'保険・年金などお金の基礎を動画で学ぶ。オンスク.JPのFP3級講座（生保専門課程とは別の資格）',c:'FP3級の講座・料金を確認'},
+ ex3b6a89b6:{m:'関連学習：保険・お金',t:'保険・年金などお金の基礎を動画で学ぶ。オンスク.JPのFP3級講座（生保一般課程とは別の資格）',c:'FP3級の講座・料金を確認'},
+ ex112cd111:{m:'次の資格にFPを',t:'次の資格にFPを。クレアールのFP講座を無料資料で確認（FPは損保一般とは別の資格）',c:'FPの無料資料を取り寄せる'}
+};
+function scopedCopy(offer,title){var c=SCOPED_COPY[SLUG];if(!c)return null;var t=String(title||'');
+  if(t.indexOf(c.m)===0)return c;
+  if(SLUG==='ex112cd111'){if(/^(独学に不安なら、)?.*講座を、?無料の資料で比べ/.test(t)||/^独学に不安なら、講座を無料資料で比較/.test(t))return c;return null;}
+  if(/^関連学習：動画で基礎知識を広げる/.test(t))return c;
+  return null;}
+function applyScopedDom(){
+  var c=SCOPED_COPY[SLUG];if(!c||IS_GUIDE)return;
+  var as=document.querySelectorAll('a[href*="'+RURL+'"]');
+  for(var i=0;i<as.length;i++){var a=as[i];
+    if(a.closest('#'+BAR_ID)||a.closest('.qf-seo-offer'))continue;
+    var info=a.__qfInfo;if(!info||!info.titleEl)continue;
+    var ah=a.getAttribute('href')||'';if(ah.indexOf(SLUG==='ex112cd111'?AFB_CREAL:ONSC)<0)continue;
+    if(!scopedCopy(null,info.title))continue;
+    if((info.titleEl.textContent||'')!==c.t)setText(info.titleEl,c.t);
+    info.nTitle=c.t;
+  }
+  var els=document.querySelectorAll('#'+BAR_ID+' .qb-t, .qf-ic .qic-t, .qf-seo-offer a.qso-main');
+  for(var j=0;j<els.length;j++){var e=els[j],tx=e.textContent||'';
+    if(scopedCopy(null,tx))e.textContent=c.t;
+  }
+  var seo=document.querySelectorAll('.qf-seo-offer a.qso-main');
+  for(var k=0;k<seo.length;k++){var se=seo[k],st=se.textContent||'';if(scopedCopy(null,st)){var ix=st.lastIndexOf('（');se.textContent=c.t+(ix>0?st.slice(ix):'');}}
+}
+function dedupeHome(){
+  if(!SCOPED_COPY[SLUG]&&SLUG!=='exfb579fb0')return;
+  var hi=document.querySelector('.qf-ic[data-affiliate-layout="'+LAYOUT_HOME+'"]');
+  var bar=document.getElementById(BAR_ID);
+  var barOn=!!(bar&&/^home\|/.test(bar.__key||'')&&active(bar));
+  var on=homeActive()&&((hi&&hi.getClientRects().length>0)||barOn);
+  var cards=document.querySelectorAll('[data-affiliate-layout="home_compact_20261011b"]');
+  for(var i=0;i<cards.length;i++){var w=cards[i];
+    if(on){if(!w.__qfd){w.__qfd=1;w.__qfds=w.getAttribute('style')||'';w.style.cssText+=';display:none';}}
+    else if(w.__qfd){w.__qfd=0;w.setAttribute('style',w.__qfds||'');}
+  }
 }
 
 /* ---------- home_inline slot ---------- */
@@ -562,7 +606,7 @@ function _insertAfterHomeBtn(card,offer,slot,v,eff){
 var RESULT_TOP_ENABLED=true;
 var resultTopCard=null,resultHiddenBottom=[],lastResultOn=false;
 function checkResultTop(){
-  if(REVIEWED_INLINE.test(SLUG))return;
+  if(REVIEWED_INLINE.test(SLUG)&&SLUG!=='ex112cd111')return;
   if(!RESULT_TOP_ENABLED)return;
   var sc=score();
   var rt=rootText();
@@ -818,6 +862,8 @@ function scan(){
   try{checkPracticeInline();}catch(e){}
   try{checkSeoInline();}catch(e){}
   try{checkLifeSeo();}catch(e){}
+  try{dedupeHome();}catch(e){}
+  try{applyScopedDom();}catch(e){}
 }
 var tmr=null;function sched(now){if(now){clearTimeout(tmr);tmr=null;scan();return;}if(tmr)return;tmr=setTimeout(function(){tmr=null;try{scan();}catch(e){}},200);}
 
