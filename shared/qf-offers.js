@@ -864,6 +864,7 @@ function scan(){
   try{checkLifeSeo();}catch(e){}
   try{dedupeHome();}catch(e){}
   try{applyScopedDom();}catch(e){}
+  try{books();}catch(e){}
 }
 var tmr=null;function sched(now){if(now){clearTimeout(tmr);tmr=null;scan();return;}if(tmr)return;tmr=setTimeout(function(){tmr=null;try{scan();}catch(e){}},200);}
 
@@ -934,7 +935,64 @@ window.addEventListener('click',function(e){
   }catch(x){}
 },true);
 
+/* ---------- 20261219b book_link: A8 楽天アフィリエイト (楽天ブックス) textbook links, labelled 広告 / PR ---------- */
+var BOOK_TPL='https://rpx.a8.net/svt/ejp?a8mat=4B4178+77L0J6+2HOM+BWGDT&rakuten=y&a8ejpredirect=https%3A%2F%2Fhb.afl.rakuten.co.jp%2Fhgc%2Fg00q0724.2bo11c45.g00q0724.2bo12179%2Fa26052818695_4B4178_77L0J6_2HOM_BWGDT%3Fpc%3Dhttps%253A%252F%252Fitem.rakuten.co.jp%252Fbook%252F{ID}%252F%26m%3Dhttp%253A%252F%252Fm.rakuten.co.jp%252Fbook%252Fi%252F{MID}%252F%26rafcid%3Dwsc_i_is_a9f492a7-8ef9-40e2-ab89-4bc43a1ee283';
+function bookHref(b){return BOOK_TPL.replace('{ID}',b.id).replace('{MID}',b.mid);}
+var BK_NIKKEI={id:'18514750',mid:'21858410',name:'日経経済知力テスト公式テキスト＆問題集 2026-27年版'},
+    BK_SEKAI={id:'18502216',mid:'21846905',name:'世界遺産検定公式過去問題集3・4級【2026年度版】'},
+    BK_QC3={id:'18180692',mid:'21563980',name:'CBT対応版 模擬問題で学ぶQC検定3級'},
+    BK_COLOR3={id:'16384191',mid:'20066016',name:'色彩検定公式テキスト3級編（2020年改訂版）'},
+    BK_COLOR2={id:'16384192',mid:'20066017',name:'色彩検定公式テキスト2級編'},
+    BK_SERVICE={id:'15801442',mid:'19501827',name:'サービス接遇検定3級 公式テキスト'};
+var BOOKS_APP={nikkei:[BK_NIKKEI],ex8c25abbb:[BK_SEKAI],qc3:[BK_QC3],color:[BK_COLOR3],color3:[BK_COLOR3],color2:[BK_COLOR2],ex107b4f14:[BK_SERVICE]};
+var BOOKS_GUIDE={'nikkei-test':[BK_NIKKEI],'qc-kentei':[BK_QC3],'color-kentei':[BK_COLOR3,BK_COLOR2],'sekai-isan-kentei':[BK_SEKAI],'service-sekkyo':[BK_SERVICE]};
+var LAYOUT_BOOK='qf_book_link_20261219';
+function bookCss(){if(document.getElementById('qf-book-css'))return;var s=document.createElement('style');s.id='qf-book-css';
+ s.textContent='.qf-book{margin:10px 0 4px;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;background:#fffbeb;font-size:12px;line-height:1.5;color:#1e293b}'+
+ '.qf-book .qfb-pr{display:inline-block;background:#475569;color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:3px;margin-right:6px;vertical-align:1px}'+
+ '.qf-book a.qfb-a{color:#1d4ed8;font-weight:600;text-decoration:underline}'+
+ '.qf-book .qfb-note{display:block;color:#64748b;font-size:11px;margin-top:2px}'+
+ '.qf-book.qf-book-guide{margin:12px 0 16px;font-size:14px}';
+ (document.head||document.documentElement).appendChild(s);}
+function bookBox(list,kind){
+ var box=el('div','qf-book'+(kind==='guide'?' qf-book-guide':''));box.setAttribute('data-affiliate-layout',LAYOUT_BOOK);box.setAttribute('data-qf-book',kind);
+ box.appendChild(el('span','qfb-pr','広告 / PR'));
+ for(var i=0;i<list.length;i++){var b=list[i];if(i)box.appendChild(document.createTextNode(' ／ '));
+  var a=el('a','qfb-a',(kind==='guide'?'':'参考書：')+'『'+b.name+'』を楽天ブックスで見る');
+  a.href=bookHref(b);a.target='_blank';a.rel='nofollow sponsored noopener noreferrer';
+  a.setAttribute('data-qf-own','1');a.setAttribute('data-offer','rakuten_book.'+b.id);a.setAttribute('data-slot','book_link');a.setAttribute('data-v','book20261219');a.setAttribute('data-fmt','X');a.setAttribute('data-cr','text');
+  box.appendChild(a);}
+ box.appendChild(el('span','qfb-note','楽天ブックスへのリンクです（アフィリエイトリンク）'));
+ var ids=list.map(function(b){return 'rakuten_book.'+b.id}).join('+');
+ observeView(box,'book|'+kind+'|'+ids+'|'+location.pathname,function(){return{offer_id:ids,slot:'book_link',variant:'book20261219'+suffix(),layout:LAYOUT_BOOK,link_domain:'rpx.a8.net',ab_creative:'text'};});
+ return box;}
+function bookShown(e){return e.getClientRects().length>0&&!e.closest('[aria-hidden="true"]');}
+function bookExplCards(){
+ var root=document.getElementById('root');if(!root)return [];
+ var nx=root.querySelectorAll('[data-testid="quiz-next"]'),out=[];
+ for(var i=0;i<nx.length;i++){var card=nx[i].parentElement;if(!card||!bookShown(nx[i]))continue;
+  var kids=card.children,has=false;for(var j=0;j<kids.length;j++){var f=kids[j].firstElementChild;if(f&&(f.textContent||'').trim()==='解説'){has=true;break;}}
+  if(has)out.push({card:card,next:nx[i]});}
+ return out;}
+function books(){
+ var list,kind;
+ if(IS_GUIDE){list=BOOKS_GUIDE[location.pathname.split('/')[2]||''];kind='guide';}else{list=BOOKS_APP[SLUG];kind='expl';}
+ if(!list)return;
+ bookCss();
+ if(kind==='guide'){
+  var slot=document.querySelector('.qf-books-slot');
+  if(slot&&!slot.querySelector('.qf-book'))slot.appendChild(bookBox(list,'guide'));
+  return;}
+ var cards=bookExplCards();
+ var all=document.querySelectorAll('.qf-book[data-qf-book="expl"]');
+ for(var k=0;k<all.length;k++){var keep=false;for(var c=0;c<cards.length;c++){if(all[k].parentNode===cards[c].card)keep=true;}if(!keep&&all[k].parentNode)all[k].parentNode.removeChild(all[k]);}
+ if(!cards.length)return;
+ var t=cards[0];
+ if(!t.card.querySelector('.qf-book[data-qf-book="expl"]'))t.card.insertBefore(bookBox(list,'expl'),t.next);
+}
+
 /* ---------- boot ---------- */
+
 function boot(){css();wrapGtag();if(!window.MutationObserver)return;
   new MutationObserver(function(){sched(false)}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-hidden']});
   window.addEventListener('resize',function(){sched(false)});sched(true);}
