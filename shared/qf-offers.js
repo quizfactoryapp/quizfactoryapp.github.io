@@ -419,6 +419,7 @@ function process(a){
 }
 function homeActive(){var h=document.querySelector('[data-testid="home-practice"]');return !!(h&&h.getClientRects().length>0&&!h.closest('[aria-hidden="true"]'));}
 function inject(){
+  if(SLUG==='ex112cd111')return; /* Preserve optional bundle-owned FP route. */
   /* 20261217a: ex112cd111 restored as pinned review_bottom bar on app screens (home/practice/review/stats), hidden on the result screen where result_top shows. */
   /* Keep reviewed exam pages on their selected/optional/suppressed route until offer-specific review. */
   if(/^(zeirishi|boki1|ex634dee0f|ex9d2b89fc|toeic|eiken|eiken2|eiken3|ex95bb0408|nikkei|boki2)$/.test(SLUG))return;
@@ -606,7 +607,7 @@ function _insertAfterHomeBtn(card,offer,slot,v,eff){
 var RESULT_TOP_ENABLED=true;
 var resultTopCard=null,resultHiddenBottom=[],lastResultOn=false;
 function checkResultTop(){
-  if(REVIEWED_INLINE.test(SLUG)&&SLUG!=='ex112cd111')return;
+  if(REVIEWED_INLINE.test(SLUG))return;
   if(!RESULT_TOP_ENABLED)return;
   var sc=score();
   var rt=rootText();
