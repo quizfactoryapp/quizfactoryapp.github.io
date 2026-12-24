@@ -1212,6 +1212,12 @@ function qualifyPlacement(slug, value) {
       description: `オンスク.JPの${grade}級講座。講義動画と問題演習で復習できます。有料プランは月額制。無料体験の範囲と最新の料金を公式ページで確認してください。`,
       cta: `${grade}級講座・料金を確認`};
   }
+  if (grade && value.offerId === 'a8.s00000027809001') {
+    return {...value,
+      title: `色彩検定${grade}級の通信講座を無料資料で確認`,
+      description: 'キャリカレの色彩検定®2・3級対応講座。請求画面で「カラーコーディネーター」を選択してください。資料は無料、受講は有料です。',
+      cta: '無料資料の請求へ'};
+  }
   if (slug === 'q3b2ff671f-quiz' && value.offerId === 'a8.s00000002646013') {
     return {...value,
       title: 'QC検定3級を通信講座で基礎から学ぶ',

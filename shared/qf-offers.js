@@ -12,6 +12,7 @@
  *    Not on 生保/損保 pages (insurance staff excluded by the program). Mobile/narrow = text link 58274; desktop + ab_creative B = 468x60 banner 132388.
  *  - 20261209a: result screen dedupe — result_top now also hides the other same-offer result cards (existing_card/course_card/core_context/home_compact/banner card), previously only layouts containing result|review|bar were hidden, so the same offer showed twice.
  *  - 20261217a: ex112cd111 (sonpo ippan) restored: pinned review_bottom bar (afb.11647 Creal FP, labelled as a different qualification) on home/practice/review/stats + result_top card. nikkei/exfb579fb0/ex3b6a89b6: exam-context copy (still labelled as not exam-specific) and duplicate home card hidden when home_inline / pinned bar shows.
+ *  - 20261224a: a8.s00000027809001 キャリカレ (free brochure request form) as 2nd offer on color/color2/color3; copy B keeps the reviewed A copy (generic B CTA would not match a request form).
  *  - Test mode: ?qf_ab=BAB (copy,fmt,creative; creative B|T, default T) forces an arm and sends NO analytics events. ?qf_ab=off disables everything. */
 (function(){
 if(window.__qfOffers)return;
@@ -161,7 +162,7 @@ function ownLink(c,offer,slot,v,fmt,cr,layoutHint){
 function bannerImg(c){var im=el('img');im.src=c.i;im.width=c.w;im.height=c.ht;im.alt=c.alt||'';im.setAttribute('style','border:0;display:block;max-width:100%;height:auto;margin:0 auto');return im;}
 
 /* ---------- copy B (facts only come from the already-published placement texts) ---------- */
-var ONSC='a8.s00000018694001',LEC='a8.s00000006761001',AFB_CREAL='afb.11647',JTEX='a8.s00000002646013',SMART='a8.s00000021473001';
+var ONSC='a8.s00000018694001',LEC='a8.s00000006761001',AFB_CREAL='afb.11647',JTEX='a8.s00000002646013',SMART='a8.s00000021473001',CARICARE='a8.s00000027809001';
 function examName(t){var m=String(t||'').match(/^([^のをでにがは：、，（(]{2,20}?)(の|を|で|に|が|は)/);return m?m[1]:'';}
 function copyB(offer,slot,o,sc){
   var scoped=/^関連学習/.test(o.title)||/ではありません|別の資格|別の検定/.test(o.desc||'');
@@ -180,6 +181,7 @@ function copyB(offer,slot,o,sc){
   }else if(offer===JTEX){
     c='教材・受講料をチェック';
     t=low?(ex?ex+'の':'')+'苦手分野を通信講座で補強。コース内容と受講料を確認':(ex?ex+'を':'')+'通信講座で学ぶ。コース内容と受講料を確認';
+  }else if(offer===CARICARE){/* links straight to the free-brochure form: copy B keeps the reviewed A title and CTA */
   }else{c='内容と料金をチェック';}
   return{title:t,cta:c};
 }
