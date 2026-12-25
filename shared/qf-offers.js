@@ -1002,3 +1002,55 @@ function boot(){css();wrapGtag();if(!window.MutationObserver)return;
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 }catch(e){}
 })();
+
+/* ---- 20261225: restore quiz_start / quiz_progress (lost on 187 exam pages when seo regen b56a5f3a, 12/15, replaced the inline #qf-ga-events tracker) ----
+   Same detection, event names and parameters as the pre-12/15 inline tracker.
+   Never sends quiz_complete / result_view (the inline tracker still sends those).
+   Does nothing when the page's inline tracker already sends quiz_start (old tracker present or restored by a regeneration).
+   Independent of the affiliate logic above (runs even with ?qf_ab=off). */
+(function(){
+try{
+if(window.__qfQuizSP)return;window.__qfQuizSP=1;
+var slug=(location.pathname.split("/")[1]||"");
+function ev(n,p){try{if(typeof gtag==="function"){p=p||{};p.exam_slug=slug;gtag("event",n,p);}}catch(e){}}
+function oldTrackerPresent(){
+  var ss=document.getElementsByTagName("script");
+  for(var i=0;i<ss.length;i++){var s=ss[i];if(s.src)continue;var t=s.textContent||"";
+    if(t.indexOf("quiz_start")>=0&&(s.id==="qf-ga-events"||t.indexOf("quiz-next")>=0))return true;}
+  return false;
+}
+var quizStarted=false,answerCount=0,progressFired={},MILESTONES=[5,10,20,50],resultShown=false,lastNextBtnPresent=false;
+function getMode(){var h=location.hash||"";
+  if(h.indexOf("/practice")>=0)return"practice";
+  if(h.indexOf("/exam")>=0)return"exam";
+  if(h.indexOf("/review")>=0)return"review";
+  return"practice";}
+function checkAnswered(){
+  var r=document.getElementById("root");if(!r)return;
+  var nextBtnPresent=!!r.querySelector("[data-testid='quiz-next']");
+  if(nextBtnPresent&&!lastNextBtnPresent){
+    answerCount++;
+    if(!quizStarted){quizStarted=true;ev("quiz_start",{mode:getMode()});}
+    MILESTONES.forEach(function(m){if(answerCount>=m&&!progressFired[m]){progressFired[m]=true;ev("quiz_progress",{answers:m,mode:getMode()});}});
+  }
+  lastNextBtnPresent=nextBtnPresent;
+}
+/* Only tracks the result screen to reset the counters for the next round, exactly as the old tracker did. Sends nothing here. */
+function checkResult(){
+  var r=document.getElementById("root");if(!r)return;
+  var t=r.innerText||"";
+  var on=t.indexOf("問正解")>=0&&t.indexOf("正答率")>=0&&t.indexOf("メニューへ")>=0;
+  if(on&&!resultShown){resultShown=true;}
+  else if(!on&&resultShown){resultShown=false;quizStarted=false;answerCount=0;progressFired={};lastNextBtnPresent=false;}
+}
+var tm=null;
+function sch(){if(tm)return;tm=setTimeout(function(){tm=null;checkAnswered();checkResult();},250);}
+function start(){
+  if(oldTrackerPresent())return;
+  var r=document.getElementById("root");
+  if(!r||!window.MutationObserver)return;
+  new MutationObserver(sch).observe(r,{childList:true,subtree:true,characterData:true});
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
+}catch(e){}
+})();
