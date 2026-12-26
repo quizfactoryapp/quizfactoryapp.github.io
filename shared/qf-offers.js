@@ -13,6 +13,7 @@
  *  - 20261209a: result screen dedupe — result_top now also hides the other same-offer result cards (existing_card/course_card/core_context/home_compact/banner card), previously only layouts containing result|review|bar were hidden, so the same offer showed twice.
  *  - 20261217a: ex112cd111 (sonpo ippan) restored: pinned review_bottom bar (afb.11647 Creal FP, labelled as a different qualification) on home/practice/review/stats + result_top card. nikkei/exfb579fb0/ex3b6a89b6: exam-context copy (still labelled as not exam-specific) and duplicate home card hidden when home_inline / pinned bar shows.
  *  - 20261224a: a8.s00000027809001 キャリカレ (free brochure request form) as 2nd offer on color/color2/color3; copy B keeps the reviewed A copy (generic B CTA would not match a request form).
+ *  - 20261226a: a8.s00000019260001 アガルートアカデミー as 2nd offer on gyosei/takken/sharoshi/shihoshoshi/takken2/sokuryou: #qf-seo card before FAQ with PR label, unified introduction and official exam text link.
  *  - Test mode: ?qf_ab=BAB (copy,fmt,creative; creative B|T, default T) forces an arm and sends NO analytics events. ?qf_ab=off disables everything. */
 (function(){
 if(window.__qfOffers)return;
@@ -865,6 +866,7 @@ function scan(){
   try{checkPracticeInline();}catch(e){}
   try{checkSeoInline();}catch(e){}
   try{checkLifeSeo();}catch(e){}
+  try{checkAgaroot();}catch(e){}
   try{dedupeHome();}catch(e){}
   try{applyScopedDom();}catch(e){}
   try{books();}catch(e){}
@@ -937,6 +939,51 @@ window.addEventListener('click',function(e){
       ev('affiliate_click',{offer_id:P.offer,slot:'guide_inline',variant:baseV(P.v)+suffix(),layout:wr2?wr2.getAttribute('data-affiliate-layout'):'',link_domain:EP,ab_creative:api.cr});}
   }catch(x){}
 },true);
+
+/* ---------- 20261226a: a8.s00000019260001 アガルートアカデミー (course purchase 6%) as 2nd offer on 6 exam pages ----------
+   gyosei / takken / sharoshi / shihoshoshi / takken2 / sokuryou: official exam-specific text link + 1x1 pixel, unchanged.
+   Placed in #qf-seo before the FAQ h2 (after the existing seo_inline offer of the 1st program, so max 2 offers per page).
+   Always shows PR label + the unified introduction "アガルートアカデミーは、難関資格試験のオンライン予備校・通信講座です。" + a short
+   neutral description (denial rule: listing without a product introduction). No pass-rate figures, no friend-referral mention,
+   no material-request wording, none of the regulation NG expressions. Same card for every A/B arm (copy/fmt/creative recorded as assigned).
+   Independent of REVIEWED_INLINE / GUARD9 (those only gate the generic inline slots). */
+var AGAROOT='a8.s00000019260001',LAYOUT_AG='qf_agaroot_seo_20261226';
+var AG_PAGES={
+ gyosei:{n:'行政書士',h:A8+'4BIXKP+6RIB76+44M0+609HU',p:'https://www12.a8.net/0.gif?a8mat=4BIXKP+6RIB76+44M0+609HU',t:'フルカラーテキストの行政書士講座'},
+ takken:{n:'宅建士',h:A8+'4BIXKP+6RIB76+44M0+61Z82',p:'https://www10.a8.net/0.gif?a8mat=4BIXKP+6RIB76+44M0+61Z82',t:'宅建士講座・ゼロから始めて1年合格！'},
+ sharoshi:{n:'社労士',h:A8+'4BIXKP+6RIB76+44M0+60H7M',p:'https://www19.a8.net/0.gif?a8mat=4BIXKP+6RIB76+44M0+60H7M',t:'フルカラーテキストの社労士講座'},
+ shihoshoshi:{n:'司法書士',h:A8+'4BIXKP+6RIB76+44M0+61RIA',p:'https://www11.a8.net/0.gif?a8mat=4BIXKP+6RIB76+44M0+61RIA',t:'フルカラーテキストの司法書士講座'},
+ takken2:{n:'土地家屋調査士',h:A8+'4BIXKP+6RIB76+44M0+60OXE',p:'https://www16.a8.net/0.gif?a8mat=4BIXKP+6RIB76+44M0+60OXE',t:'フルカラーテキストの調査士講座'},
+ sokuryou:{n:'測量士補',h:A8+'4BIXKP+6RIB76+44M0+60WN6',p:'https://www19.a8.net/0.gif?a8mat=4BIXKP+6RIB76+44M0+60WN6',t:'フルカラーテキストの測量士補講座'}};
+var AG_INTRO='アガルートアカデミーは、難関資格試験のオンライン予備校・通信講座です。';
+var agDone=false,agCssDone=false;
+function agCss(){if(agCssDone)return;agCssDone=true;var s=document.createElement('style');s.id='qf-agaroot-css';
+ s.textContent='.qf-agaroot .qag-intro{font-size:14px;font-weight:700;line-height:1.6;color:#1E293B;margin:6px 0 4px}'+
+  '.qf-agaroot .qag-desc{font-size:13px;line-height:1.7;color:#475569;margin:0 0 8px}'+
+  '.qf-agaroot a.qag-t{display:inline-block;color:#2563EB;font-weight:600;line-height:1.6;text-decoration:underline;padding:4px 0}';
+ (document.head||document.documentElement).appendChild(s);}
+function checkAgaroot(){
+ if(agDone||IS_GUIDE)return;
+ var d=AG_PAGES[SLUG];if(!d)return;
+ var seo=document.getElementById('qf-seo');if(!seo)return;
+ if(seo.querySelector('.qf-agaroot')){agDone=true;return;}
+ var h2s=seo.querySelectorAll('h2'),faq=null;
+ for(var i=0;i<h2s.length;i++){if((h2s[i].textContent||'').indexOf('よくある質問')>=0){faq=h2s[i];break;}}
+ if(!faq||!faq.parentNode)return;
+ agDone=true;agCss();
+ var v='agaroot20261226';
+ var box=el('div','qf-seo-offer qf-agaroot');box.setAttribute('data-affiliate-layout',LAYOUT_AG);box.setAttribute('data-qf-cr','text');
+ var hd=el('div','qso-top');hd.appendChild(el('span','qso-pr','広告 / PR'));hd.appendChild(el('span','qso-h','外部サイトへ移動します'));box.appendChild(hd);
+ box.appendChild(el('p','qag-intro',AG_INTRO));
+ var desc=ab.copy==='B'
+  ? d.n+'の対策として講座を検討している方は、'+d.n+'向け講座のカリキュラムや受講料を公式サイトで確認できます。スマートフォンやPCから受講できるオンライン講義です。'
+  : d.n+'向けの講座もあり、カリキュラムや受講料は公式サイトで確認できます。';
+ box.appendChild(el('p','qag-desc',desc));
+ var a=ownLink({h:d.h},AGAROOT,'seo_mid',v,ab.fmt,'text');a.className='qag-t';a.textContent=d.t;
+ box.appendChild(a);box.appendChild(pixel(d.p));
+ faq.parentNode.insertBefore(box,faq);
+ observeView(box,'agaroot|seo_mid|'+AGAROOT,function(){return{offer_id:AGAROOT,slot:'seo_mid',variant:v+suffix(),layout:LAYOUT_AG,link_domain:'px.a8.net',ab_creative:'text'};});
+}
 
 /* ---------- 20261219b book_link: A8 楽天アフィリエイト (楽天ブックス) textbook links, labelled 広告 / PR ---------- */
 var BOOK_TPL='https://rpx.a8.net/svt/ejp?a8mat=4B4178+77L0J6+2HOM+BWGDT&rakuten=y&a8ejpredirect=https%3A%2F%2Fhb.afl.rakuten.co.jp%2Fhgc%2Fg00q0724.2bo11c45.g00q0724.2bo12179%2Fa26052818695_4B4178_77L0J6_2HOM_BWGDT%3Fpc%3Dhttps%253A%252F%252Fitem.rakuten.co.jp%252Fbook%252F{ID}%252F%26m%3Dhttp%253A%252F%252Fm.rakuten.co.jp%252Fbook%252Fi%252F{MID}%252F%26rafcid%3Dwsc_i_is_a9f492a7-8ef9-40e2-ab89-4bc43a1ee283';
